@@ -255,15 +255,64 @@ def align_script_to_whisper_words(script_text: str, whisper_words, total_dur: fl
         i = j
     return [(src_words[k], assigned[k][0], assigned[k][1]) for k in range(n)]
 
-def whisper_word_times(model, wav_path: str, vad: bool = False):
-    segs, _ = model.transcribe(wav_path, word_timestamps=True, vad_filter=vad, beam_size=2)
+CASE_WHISPER_PROMPT = (
+    "Marion County Sheriff's Office Ocala Florida bodycam. "
+    "Hands up, turn around, where's your gun, is there anybody else in the house, "
+    "you're not under arrest, you're being detained, please lock my house for me, "
+    "I don't want the kids running in there, we cleared the house, get some crime scene tape, "
+    "CPR, tablet, roller skates, knocked on the door, she shot my mom, neighbor, Ajike Owens, Susan Lorincz."
+)
+
+def clean_display_text(text: str) -> str:
+    """Convert TTS phonetic spellings back to natural, clean readable on-screen captions."""
+    reps = [
+        (r"\bnine-one-one\b", "911"),
+        (r"\bthree-eighty\b", ".380"),
+        (r"\btwenty twenty-one\b", "2021"),
+        (r"\btwenty twenty-three\b", "2023"),
+        (r"\btwenty twenty-four\b", "2024"),
+        (r"\bthirty-five-year-old\b", "35-year-old"),
+        (r"\bfifty-eight-year-old\b", "58-year-old"),
+        (r"\bnine-year-old\b", "9-year-old"),
+        (r"\bsixty-year-old\b", "60-year-old"),
+        (r"\btwenty-five years\b", "25 years"),
+        (r"\bA\.J\.\b", "AJ"),
+    ]
+    out = text
+    for pat, rep in reps:
+        out = re.sub(pat, rep, out, flags=re.IGNORECASE)
+    return out
+
+def whisper_word_times(model, wav_path: str, vad: bool = False, strict_bwc: bool = False):
+    segs, _ = model.transcribe(
+        wav_path,
+        language="en",
+        word_timestamps=True,
+        vad_filter=vad,
+        beam_size=5 if strict_bwc else 2,
+        condition_on_previous_text=False,
+        no_speech_threshold=0.55 if strict_bwc else 0.6,
+        log_prob_threshold=-0.75 if strict_bwc else -1.0,
+        compression_ratio_threshold=2.0,
+        initial_prompt=CASE_WHISPER_PROMPT if strict_bwc else None,
+    )
     words = []
     for seg in segs:
+        if strict_bwc:
+            # Drop low-confidence / muffled outdoor noise hallucinations
+            if getattr(seg, "no_speech_prob", 0.0) > 0.55:
+                continue
+            if getattr(seg, "avg_logprob", 0.0) < -0.78:
+                continue
         if seg.words:
             for wd in seg.words:
                 txt = wd.word.strip()
-                if txt:
-                    words.append((txt, float(wd.start), float(wd.end)))
+                prob = float(getattr(wd, "probability", 1.0))
+                if not txt:
+                    continue
+                if strict_bwc and prob < 0.42:
+                    continue
+                words.append((txt, float(wd.start), float(wd.end)))
     return words
 
 def format_srt_time(sec: float) -> str:
@@ -289,7 +338,7 @@ def build_audio_and_timeline(script_cfg):
         os.path.join(MODEL_DIR, "kokoro-v1.0.onnx"),
         os.path.join(MODEL_DIR, "voices-v1.0.bin"),
     )
-    whisper = WhisperModel("base.en", device="cpu", compute_type="int8", cpu_threads=4)
+    whisper = WhisperModel("small.en", device="cpu", compute_type="int8", cpu_threads=4)
 
     # Zero-delay EWU/DrInsanity cold open (0.15s fade-in straight into live BWC!)
     lead_in = 0.15
@@ -331,7 +380,9 @@ def build_audio_and_timeline(script_cfg):
         elif btype == "narration":
             sents = split_sentences(beat["text"])
             raw_chunks = []
+            sent_spans = []
             sr_tts = 24000
+            local_t = 0.0
             for si, sent in enumerate(sents):
                 samples, sr = kokoro.create(sent, voice=VOICE, speed=SPEED, lang="en-us")
                 sr_tts = sr
@@ -339,9 +390,14 @@ def build_audio_and_timeline(script_cfg):
                 if len(nz) > 0:
                     pad = int(0.05 * sr)
                     samples = samples[max(0, nz[0] - pad):min(len(samples), nz[-1] + pad)]
+                sdur = len(samples) / sr
+                sent_spans.append((local_t, local_t + sdur, sent))
                 raw_chunks.append(samples.astype(np.float32))
+                local_t += sdur
                 if si < len(sents) - 1:
-                    raw_chunks.append(np.zeros(int(0.18 * sr), dtype=np.float32))
+                    gap = 0.18
+                    raw_chunks.append(np.zeros(int(gap * sr), dtype=np.float32))
+                    local_t += gap
             beat_raw = np.concatenate(raw_chunks)
             raw_wav = os.path.join(WORK_DIR, f"vo_{bi:03d}_raw.wav")
             mst_wav = os.path.join(WORK_DIR, f"vo_{bi:03d}_mst.wav")
@@ -362,9 +418,24 @@ def build_audio_and_timeline(script_cfg):
                 v_arr = np.column_stack([v_arr, v_arr])
             speech_dur = len(v_arr) / SR
 
-            w_words = whisper_word_times(whisper, mst_wav, vad=False)
-            aligned = align_script_to_whisper_words(beat["text"], w_words, speech_dur)
-            srt_events.extend(group_words_into_captions(aligned, cur_t, "Narrator", max_chars=42, max_words=9))
+            # Zero-drift sentence-anchored + character-weighted clean display subtitles!
+            scale_r = speech_dur / max(0.01, local_t)
+            vo_timed_words = []
+            for st0, st1, stxt in sent_spans:
+                disp = clean_display_text(stxt)
+                ws = disp.split()
+                if not ws:
+                    continue
+                rs0, rs1 = st0 * scale_r, st1 * scale_r
+                tot_c = sum(max(1, len(w)) for w in ws)
+                t_cur = rs0
+                for w in ws:
+                    wdur = (rs1 - rs0) * (max(1, len(w)) / tot_c)
+                    vo_timed_words.append((w, t_cur, t_cur + wdur))
+                    t_cur += wdur
+            vo_caps = group_words_into_captions(vo_timed_words, cur_t, "Narrator", max_chars=42, max_words=9)
+            srt_events.extend(vo_caps)
+            burnin_events.extend(vo_caps)
 
             pause_n = int(round(pause * SR))
             seg_total = len(v_arr) + pause_n
@@ -409,7 +480,7 @@ def build_audio_and_timeline(script_cfg):
                 b_arr[-fn:] *= np.linspace(1, 0, fn)[:, None]
             actual_dur = len(b_arr) / SR
 
-            w_words = whisper_word_times(whisper, bwc_wav, vad=True)
+            w_words = whisper_word_times(whisper, bwc_wav, vad=True, strict_bwc=True)
             clean_w = [(w, ws, we) for (w, ws, we) in w_words if we <= actual_dur + 0.05]
             spk = beat.get("default_speaker", "DEPUTY")
             style = "BWC_Deputy" if spk == "DEPUTY" else "BWC_Live"
@@ -451,9 +522,9 @@ def build_audio_and_timeline(script_cfg):
     n_samples = len(narrator)
     total_dur = n_samples / SR
 
-    # Full SRT (YouTube CC) + Clean Burn-In ASS ONLY on live BWC dialogue (BorderStyle=1 crisp outline + drop shadow!)
-    srt_path = os.path.join(OUT_DIR, "subtitles_V3.srt")
-    ass_path = os.path.join(OUT_DIR, "subtitles_V3.ass")
+    # Full SRT (YouTube CC) + Full Burn-In ASS (Narrator crisp white + Live BWC warm yellow/cyan, clean 4px black outline)
+    srt_path = os.path.join(OUT_DIR, "subtitles_V4.srt")
+    ass_path = os.path.join(OUT_DIR, "subtitles_V4.ass")
     with open(srt_path, "w", encoding="utf-8") as fs:
         for i, (s0, s1, _, txt) in enumerate(srt_events, 1):
             fs.write(f"{i}\n{format_srt_time(s0)} --> {format_srt_time(s1)}\n{txt.replace(chr(92)+'N', chr(10))}\n\n")
@@ -467,8 +538,9 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: BWC_Deputy,DejaVu Sans,48,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,2,110,110,68,1
-Style: BWC_Live,DejaVu Sans,48,&H005EE8FF,&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,2,110,110,68,1
+Style: Narrator,DejaVu Sans,48,&H00FFFFFF,&H000000FF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,4,2,2,110,110,66,1
+Style: BWC_Deputy,DejaVu Sans,48,&H00FFF0B8,&H000000FF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,4,2,2,110,110,66,1
+Style: BWC_Live,DejaVu Sans,48,&H005EE8FF,&H000000FF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,4,2,2,110,110,66,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -748,8 +820,9 @@ def assemble_video(script_cfg, timeline, master_wav, ass_path):
     return final_mp4
 
 def generate_viral_zero_text_thumbnail(script_cfg):
-    """Exact @DrInsanityCrime / @EWUBodycam 10M-view viral thumbnail:
-    Brightened high-contrast raw face frame + thin white viewfinder corners + tiny red REC + battery + camcorder icon. ZERO TEXT!"""
+    """Spruced-up ultra-dramatic viral bodycam thumbnail:
+    High-contrast cinematic night grade + red/blue cruiser rim glow + glowing red circle on the actual
+    bullet hole in the white door + bold curved red arrow pointing straight at it + clean REC viewfinder."""
     tsrc = script_cfg["thumbnail_source"]
     src_p = os.path.join(RAW_DIR, tsrc["file"])
     cap = cv2.VideoCapture(src_p)
@@ -759,68 +832,111 @@ def generate_viral_zero_text_thumbnail(script_cfg):
     if not ok:
         bgr = np.zeros((720, 1280, 3), dtype=np.uint8)
 
-    # Crop slightly tighter on Susan Lorincz + deputy handcuffs right in front of the white door so face pops huge on mobile!
     h, w = bgr.shape[:2]
-    # Zoom ~1.18x shifted slightly left-up toward her face & door
-    cw, ch = int(w * 0.84), int(h * 0.84)
-    x0 = int(w * 0.08)
-    y0 = int(h * 0.02)
+    # Keep generous left margin so the bullet hole on the white metal door is clearly framed
+    cw, ch = int(w * 0.88), int(h * 0.88)
+    x0 = int(w * 0.025)
+    y0 = int(h * 0.015)
     crop = bgr[y0:y0 + ch, x0:x0 + cw]
     crop = cv2.resize(crop, (1280, 720), interpolation=cv2.INTER_CUBIC)
 
-    # Boost shadow clarity with CLAHE in LAB space + crisp mobile contrast/color pop (still 100% raw & authentic!)
+    # Dramatic contrast + clarity pop
     lab = cv2.cvtColor(crop, cv2.COLOR_BGR2LAB)
     l, a, b = cv2.split(lab)
-    clahe = cv2.createCLAHE(clipLimit=2.2, tileGridSize=(8, 8))
+    clahe = cv2.createCLAHE(clipLimit=2.6, tileGridSize=(8, 8))
     l = clahe.apply(l)
-    enhanced = cv2.cvtColor(cv2.merge([l, a, b]), cv2.COLOR_LAB2RGB)
-    pil = Image.fromarray(enhanced)
-    pil = ImageEnhance.Brightness(pil).enhance(1.12)
-    pil = ImageEnhance.Contrast(pil).enhance(1.16)
-    pil = ImageEnhance.Color(pil).enhance(1.14)
-    pil = ImageEnhance.Sharpness(pil).enhance(1.35)
+    rgb = cv2.cvtColor(cv2.merge([l, a, b]), cv2.COLOR_LAB2RGB).astype(np.float32)
 
-    # Subtle edge vignette so the white viewfinder corners pop cleanly
+    # Cinematic dark vignette + subtle red/blue police strobe rim lighting
+    yy, xx = np.ogrid[:720, :1280]
+    vig = np.clip(1.0 - 0.58 * (((xx - 640) / 760.0) ** 2 + ((yy - 340) / 480.0) ** 2), 0.32, 1.0)
+    rgb *= vig[:, :, None]
+
+    # Subtle red strobe wash from left edge, blue strobe wash from right edge
+    red_glow = np.exp(-((xx - 40) ** 2 / (2 * 260.0 ** 2) + (yy - 160) ** 2 / (2 * 260.0 ** 2)))
+    blue_glow = np.exp(-((xx - 1240) ** 2 / (2 * 280.0 ** 2) + (yy - 560) ** 2 / (2 * 280.0 ** 2)))
+    rgb[:, :, 0] += red_glow * 52.0
+    rgb[:, :, 2] += blue_glow * 68.0
+    rgb[:, :, 1] += blue_glow * 18.0
+
+    pil = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
+    pil = ImageEnhance.Contrast(pil).enhance(1.22)
+    pil = ImageEnhance.Color(pil).enhance(1.16)
+    pil = ImageEnhance.Sharpness(pil).enhance(1.45)
+
     img = pil.convert("RGBA")
     ov = Image.new("RGBA", (1280, 720), (0, 0, 0, 0))
     d = ImageDraw.Draw(ov, "RGBA")
 
-    # 4 crisp white viewfinder corner brackets [  ] (exact Dr Insanity / EWU style)
-    m, bl, bw = 42, 62, 5
+    # 1. Glowing bright red target circle around the actual bullet hole in the white metal door
+    # In V3 (x0=0.08w, scale 1/0.84) bullet hole was at (78, 354); mapped to V4 (x0=0.025w, scale 1/0.88) -> ~(155, 344)
+    hx, hy = 152, 348
+    for rad, alpha, width in [(54, 70, 12), (46, 130, 8), (38, 255, 6)]:
+        d.ellipse([hx - rad, hy - rad, hx + rad, hy + rad], outline=(255, 32, 32, alpha), width=width)
+    # Crisp inner white-red highlight ring
+    d.ellipse([hx - 35, hy - 35, hx + 35, hy + 35], outline=(255, 220, 220, 170), width=2)
+
+    # 2. Bold dramatic curved red arrow (with thick black drop-outline) pointing straight to the bullet hole!
+    # Quadratic Bezier curve from (320, 565) curving smoothly up-left into (198, 386)
+    p0 = np.array([325.0, 560.0])
+    p1 = np.array([200.0, 535.0])
+    p2 = np.array([186.0, 398.0])
+    pts = []
+    for t in np.linspace(0.0, 1.0, 32):
+        pt = (1 - t) ** 2 * p0 + 2 * (1 - t) * t * p1 + t ** 2 * p2
+        pts.append((float(pt[0]), float(pt[1])))
+    # Thick black outline behind red shaft
+    for i in range(len(pts) - 1):
+        d.line([pts[i], pts[i + 1]], fill=(0, 0, 0, 235), width=22)
+    for i in range(len(pts) - 1):
+        d.line([pts[i], pts[i + 1]], fill=(255, 36, 36, 255), width=14)
+    # Arrowhead pointing along final tangent
+    tip = p2 + (p2 - np.array(pts[-3])) / (np.linalg.norm(p2 - np.array(pts[-3])) + 1e-6) * 26.0
+    v = tip - p2
+    v = v / (np.linalg.norm(v) + 1e-6)
+    perp = np.array([-v[1], v[0]])
+    base_pt = tip - v * 46.0
+    tri_outer = [tuple(tip + v * 5), tuple(base_pt + perp * 32 - v * 4), tuple(base_pt - perp * 32 - v * 4)]
+    tri_inner = [tuple(tip), tuple(base_pt + perp * 24), tuple(base_pt - perp * 24)]
+    d.polygon(tri_outer, fill=(0, 0, 0, 240))
+    d.polygon(tri_inner, fill=(255, 36, 36, 255))
+
+    # Crisp subtle 2-word callout right by arrow base (zero cheesy clutter!)
+    f_tag = load_font(SANS_B, 34)
+    tx, ty = 248, 578
+    for ox, oy in [(-3, 0), (3, 0), (0, -3), (0, 3), (-2, -2), (2, 2)]:
+        d.text((tx + ox, ty + oy), "BULLET HOLE", font=f_tag, fill=(0, 0, 0, 245))
+    d.text((tx, ty), "BULLET HOLE", font=f_tag, fill=(255, 232, 85, 255))
+
+    # 3. Clean white viewfinder corner brackets [  ] + REC + battery + cam icon
+    m, bl, bw = 40, 58, 5
     col_w = (248, 248, 248, 235)
-    # Top-left
     d.line([(m, m), (m + bl, m)], fill=col_w, width=bw)
     d.line([(m, m), (m, m + bl)], fill=col_w, width=bw)
-    # Top-right
     d.line([(1280 - m - bl, m), (1280 - m, m)], fill=col_w, width=bw)
     d.line([(1280 - m, m), (1280 - m, m + bl)], fill=col_w, width=bw)
-    # Bottom-left
     d.line([(m, 720 - m), (m + bl, 720 - m)], fill=col_w, width=bw)
     d.line([(m, 720 - m - bl), (m, 720 - m)], fill=col_w, width=bw)
-    # Bottom-right
     d.line([(1280 - m - bl, 720 - m), (1280 - m, 720 - m)], fill=col_w, width=bw)
     d.line([(1280 - m, 720 - m - bl), (1280 - m, 720 - m)], fill=col_w, width=bw)
 
-    # Top-left red REC dot + tiny REC label
-    d.ellipse([m + 24, m + 22, m + 46, m + 44], fill=(235, 32, 32, 255))
-    d.text((m + 56, m + 18), "REC", font=load_font(SANS_B, 26), fill=(250, 250, 250, 240))
+    d.ellipse([m + 24, m + 22, m + 46, m + 44], fill=(245, 32, 32, 255))
+    d.text((m + 56, m + 18), "REC", font=load_font(SANS_B, 26), fill=(250, 250, 250, 245))
 
-    # Top-right battery icon
     bx, by = 1280 - m - 78, m + 22
     d.rectangle([bx, by, bx + 54, by + 26], outline=col_w, width=3)
     d.rectangle([bx + 54, by + 7, bx + 60, by + 19], fill=col_w)
     d.rectangle([bx + 5, by + 5, bx + 44, by + 21], fill=col_w)
 
-    # Bottom-right minimal camcorder icon
     cx, cy = 1280 - m - 72, 720 - m - 46
     d.rounded_rectangle([cx, cy, cx + 40, cy + 28], radius=4, outline=col_w, width=3)
     d.polygon([(cx + 42, cy + 14), (cx + 56, cy + 4), (cx + 56, cy + 24)], outline=col_w, fill=None)
 
     final_thumb = Image.alpha_composite(img, ov).convert("RGB")
-    thumb_path = os.path.join(OUT_DIR, "YouTube_Thumbnail_V3_Viral.png")
+    thumb_path = os.path.join(OUT_DIR, "YouTube_Thumbnail_V4_Dramatic.png")
     final_thumb.save(thumb_path)
-    final_thumb.save(os.path.join(QA_DIR, "YouTube_Thumbnail_V3_Viral.png"))
-    print(f"[VIRAL ZERO-TEXT THUMB OK] {thumb_path}", flush=True)
+    final_thumb.save(os.path.join(QA_DIR, "YouTube_Thumbnail_V4_Dramatic.png"))
+    print(f"[DRAMATIC VIRAL THUMB V4 OK] {thumb_path}", flush=True)
     return thumb_path
 
 def run_final_qa(final_mp4):
@@ -869,7 +985,7 @@ def run_final_qa(final_mp4):
         sec = int(dur_s * frac)
         draw.text((x + 4, y + 2), f"#{i+1:02d} {sec//60:02d}:{sec%60:02d}", fill=(220, 235, 255))
     cap.release()
-    qa_img = os.path.join(QA_DIR, "final_qa_16frames_V3.jpg")
+    qa_img = os.path.join(QA_DIR, "final_qa_16frames_V4.jpg")
     canvas.save(qa_img, quality=85)
 
     report = {
@@ -882,9 +998,9 @@ def run_final_qa(final_mp4):
         "mean_volume_db": float(mean_db.group(1)) if mean_db else None,
         "max_volume_db": float(max_db.group(1)) if max_db else None,
     }
-    with open(os.path.join(QA_DIR, "qa_report_V3.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(QA_DIR, "qa_report_V4.json"), "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
-    print(f"[QA REPORT V3] {json.dumps(report)}", flush=True)
+    print(f"[QA REPORT V4] {json.dumps(report)}", flush=True)
     return report, qa_img
 
 def upload_to_drive(files_to_upload, folder_name):
@@ -956,7 +1072,7 @@ def upload_to_drive(files_to_upload, folder_name):
         "drive_folder_url": f"https://drive.google.com/drive/folders/{case_folder_id}",
         "files": uploaded,
     }
-    with open(os.path.join(QA_DIR, "drive_delivery_V3.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(QA_DIR, "drive_delivery_V4.json"), "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2)
     return result
 
