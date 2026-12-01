@@ -1,0 +1,46 @@
+name: Case to Final Video Cloud Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      case_slug:
+        description: "Case directory slug under case_to_video_pipeline/cases/"
+        required: true
+        default: "susan_lorincz_ajike_owens"
+
+jobs:
+  render_and_deliver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg, fonts, and Python media stack
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-liberation
+          pip install -q kokoro-onnx soundfile scipy numpy opencv-python-headless pillow
+
+      - name: Run End-to-End Case -> Final 10-Min Video Pipeline & Upload to Drive
+        env:
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          CASE_SLUG: ${{ github.event.inputs.case_slug || 'susan_lorincz_ajike_owens' }}
+          WORK_DIR: /tmp/case_render
+          PYTHONPATH: case_to_video_pipeline/scripts
+        run: |
+          python case_to_video_pipeline/scripts/cloud_render_final.py
+
+      - name: Upload compact QA report, 16-frame contact sheet, and thumbnail
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-video-qa-pack
+          path: /tmp/case_render/qa_out/
+          retention-days: 14
