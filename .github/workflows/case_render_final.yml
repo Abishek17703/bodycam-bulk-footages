@@ -25,7 +25,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-liberation
-          pip install -q kokoro-onnx soundfile scipy numpy opencv-python-headless pillow
+          pip install -q kokoro-onnx faster-whisper soundfile scipy numpy opencv-python-headless pillow
 
       - name: Run End-to-End Case -> Final 10-Min Video Pipeline & Upload to Drive
         env:

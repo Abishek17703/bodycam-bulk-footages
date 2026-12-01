@@ -1,6 +1,6 @@
 {
   "case_slug": "susan_lorincz_ajike_owens",
-  "output_filename": "Susan_Lorincz_Ajike_Owens_10min_Sample.mp4",
+  "output_filename": "Susan_Lorincz_Ajike_Owens_10min_V2.mp4",
   "drive_folder_name": "Susan Lorincz - Ajike Owens (10min Sample)",
   "required_bwc_files": [
     "bwc_2106_clip12.mp4",
@@ -9,10 +9,9 @@
     "fleet_2104_dual.mp4",
     "bwc_0040_X60A47562.mp4"
   ],
-  "broll_urls": [],
   "intro_visual": {
     "file": "fleet_2104_dual.mp4",
-    "start": 18.0,
+    "start": 16.0,
     "mode": "bwc"
   },
   "outro_visual": {
@@ -25,329 +24,351 @@
       "id": "b01_cold_open",
       "type": "narration",
       "mood": "tension",
-      "sfx": "bass_drop",
+      "sfx_cues": [
+        {"name": "police_siren", "offset": 0.2, "gain": 0.24},
+        {"name": "bass_drop", "offset": 8.0, "gain": 0.38},
+        {"name": "camera_shutter", "offset": 16.5, "gain": 0.34},
+        {"name": "radio_squelch", "offset": -0.4, "from_end": true, "gain": 0.35}
+      ],
       "pause": 0.55,
       "pivot": false,
       "visuals": [
-        {"file": "fleet_2104_dual.mp4", "start": 25.0, "mode": "bwc", "hud": "AXON FLEET 3 // 21:04 EDT // EN ROUTE"},
-        {"file": "fleet_2104_dual.mp4", "start": 82.0, "mode": "bwc", "hud": "MARION COUNTY SO // OCALA, FLORIDA"},
-        {"file": "bwc_2106_clip12.mp4", "start": 21.0, "mode": "bwc", "hud": "AXON BODY 3 // 21:06 EDT // FIRST RESPONSE"},
-        {"file": "bwc_2106_clip12.mp4", "start": 38.0, "mode": "bwc", "hud": "QUAIL RUN APARTMENTS // GRASSY LOT"}
+        {"file": "fleet_2104_dual.mp4", "start": 20.0, "mode": "bwc", "hud": "OCALA, FL • 9:04 PM"},
+        {"file": "fleet_2104_dual.mp4", "start": 78.0, "mode": "bwc", "hud": "MARION COUNTY SO"},
+        {"file": "bwc_2106_clip12.mp4", "start": 21.0, "mode": "bwc", "hud": "9:06 PM • ARRIVAL"},
+        {"file": "bwc_2106_clip12.mp4", "start": 35.0, "mode": "bwc", "hud": "QUAIL RUN COMPLEX"},
+        {"file": "bwc_2106_clip12.mp4", "start": 50.0, "mode": "bwc", "hud": "APPROACHING DOOR"}
       ],
-      "text": "Just after nine o'clock on a warm June evening in twenty twenty-three, Marion County Sheriff's deputies raced down a dark residential road in Ocala, Florida. Two nine-one-one calls had just come in from the same apartment within minutes of each other. On the second call, a fifty-eight-year-old woman named Susan Lorincz told dispatchers she had just fired a handgun straight through her closed front door. When deputies sprinted across the grassy lot with flashlights drawn, they ordered her to step outside."
+      "text": "Nine-oh-four P.M. Ocala, Florida. Blue lights tear down a dark country road. Dispatch just took two calls from the exact same apartment, minutes apart. On the first call, a woman complained about kids playing near her porch. On the second, her voice went cold. She told the operator she had just fired a gun straight through her closed front door. Outside on the grass, a mother of four is bleeding out. Inside, the woman who pulled the trigger is still standing behind that deadbolted door. Deputies sprint across the lawn, guns drawn, and order her out."
     },
     {
       "id": "b02_live_detention",
       "type": "bwc_clip",
       "mood": "tension",
-      "sfx": "glitch_hit",
+      "sfx_cues": [
+        {"name": "camera_shutter", "offset": 24.5, "gain": 0.36}
+      ],
       "pause": 1.50,
       "pivot": true,
       "bwc_file": "bwc_2106_clip12.mp4",
       "bwc_start": 63.5,
       "bwc_duration": 31.0,
-      "hud_label": "LIVE BODYCAM // AXON BODY 3 // 21:07 EDT",
-      "captions": [
-        {"offset": 0.4, "end": 3.0, "speaker": "DEPUTY", "text": "Give me your hands up!"},
-        {"offset": 8.8, "end": 13.5, "speaker": "DEPUTY", "text": "Turn around. Turn around."},
-        {"offset": 14.2, "end": 18.0, "speaker": "DEPUTY", "text": "Where is your gun at?"},
-        {"offset": 20.8, "end": 23.0, "speaker": "DEPUTY", "text": "Is there anybody else in the house?"},
-        {"offset": 23.1, "end": 25.5, "speaker": "SUSPECT", "text": "No."},
-        {"offset": 25.8, "end": 30.6, "speaker": "DEPUTY", "text": "You're not under arrest, you're being detained. Come over here."}
-      ]
+      "hud_label": "LIVE BODYCAM AUDIO • 9:07 PM",
+      "default_speaker": "DEPUTY"
     },
     {
-      "id": "b03_central_question",
+      "id": "b03_the_shock",
       "type": "narration",
       "mood": "investigative",
-      "sfx": "boom_impact",
+      "sfx_cues": [
+        {"name": "boom_impact", "offset": 0.1, "gain": 0.36},
+        {"name": "camera_shutter", "offset": 6.5, "gain": 0.32},
+        {"name": "bass_subtle", "offset": 22.0, "gain": 0.30}
+      ],
       "pause": 0.65,
       "pivot": false,
-      "motion_graphic": "mg_location_ocala.mp4",
       "visuals": [
-        {"file": "bwc_2106_clip12.mp4", "start": 96.0, "mode": "bwc", "hud": "EVIDENCE // CLOSED METAL FRONT DOOR"},
-        {"file": "fleet_2104_dual.mp4", "start": 244.0, "mode": "bwc", "hud": "QUAIL RUN COMPLEX // SCENE ARRIVAL"},
-        {"file": "bwc_2111_X60A16257.mp4", "start": 4.0, "mode": "bwc", "hud": "MARION COUNTY SO // SCENE OVERVIEW"}
+        {"file": "bwc_2106_clip12.mp4", "start": 96.0, "mode": "bwc", "hud": "LOCKED FRONT DOOR"},
+        {"file": "fleet_2104_dual.mp4", "start": 244.0, "mode": "bwc", "hud": "SW 107TH LANE"},
+        {"file": "bwc_2111_X60A16257.mp4", "start": 4.0, "mode": "bwc", "hud": "SCENE OVERVIEW"},
+        {"file": "bwc_2111_X60A16257.mp4", "start": 38.0, "mode": "bwc", "hud": "APARTMENT EXTERIOR"},
+        {"file": "bwc_2218_X60A1781B.mp4", "start": 82.0, "mode": "bwc", "hud": "OCALA, FLORIDA"}
       ],
-      "text": "On the other side of that white metal door, thirty-five-year-old Ajike Owens — known to her family as A.J., a devoted mother of four — had been fatally struck in the chest by a single three-eighty caliber bullet, just steps from her nine-year-old son. Yet despite what deputies witnessed that night, Susan Lorincz was not arrested on June second. She was not arrested on June third, fourth, or fifth either. For four agonizing days, a stunned Ocala neighborhood demanded one answer: how could someone shoot an unarmed neighbor through a locked, deadbolted door and walk out of the police station without charges?"
+      "text": "You heard what that deputy just told her. You're not under arrest. You're being detained. And that is where this story takes a turn nobody in Ocala saw coming. Thirty-five-year-old Ajike Owens — A.J. to everyone who loved her — had just been shot dead in front of her nine-year-old son. One three-eighty bullet, fired blind through solid steel. Yet that night, Susan Lorincz did not go to jail. Not on Friday night. Not Saturday. Not Sunday. Not Monday. For four full days, an entire neighborhood stood outside in shock, asking one brutal question: how do you shoot an unarmed mother through a locked door and walk away free?"
     },
     {
-      "id": "b04_profiles_context",
+      "id": "b04_the_grassy_lot",
       "type": "narration",
       "mood": "investigative",
-      "sfx": "data_tick",
+      "sfx_cues": [
+        {"name": "paper_flip", "offset": 0.3, "gain": 0.28},
+        {"name": "camera_shutter", "offset": 14.0, "gain": 0.30}
+      ],
       "pause": 0.55,
       "pivot": false,
-      "motion_graphic": "mg_case_profiles.mp4",
       "visuals": [
-        {"file": "fleet_2104_dual.mp4", "start": 482.0, "mode": "bwc", "hud": "SW 107TH LANE // QUAIL RUN NEIGHBORHOOD"},
-        {"file": "bwc_2218_X60A1781B.mp4", "start": 82.0, "mode": "bwc", "hud": "RESIDENTIAL DUPLEXES // OCALA, FL"},
-        {"file": "fleet_2104_dual.mp4", "start": 1038.0, "mode": "bwc", "hud": "LORINCZ RESIDENCE EXTERIOR"}
+        {"file": "fleet_2104_dual.mp4", "start": 482.0, "mode": "bwc", "hud": "QUAIL RUN • OCALA"},
+        {"file": "bwc_2106_clip12.mp4", "start": 42.0, "mode": "bwc", "hud": "GRASSY COMMON LOT"},
+        {"file": "fleet_2104_dual.mp4", "start": 1038.0, "mode": "bwc", "hud": "LORINCZ APARTMENT"},
+        {"file": "bwc_2218_X60A1781B.mp4", "start": 242.0, "mode": "bwc", "hud": "NEIGHBORHOOD DUPLEXES"}
       ],
-      "text": "To understand what happened in the sixteen-hundred block of Southwest One-Hundred-Seventh Lane, investigators had to rewind more than two and a half years. The Quail Run complex was a quiet cluster of low-slung duplexes bordering an open grassy field where local children gathered after school. Susan Lorincz lived in a ground-floor apartment right along the edge of that grass. Across the narrow street lived Ajike Owens and her four children. To almost everyone else in the complex, the patch of grass was simply where kids played tag, rode bikes, and tossed water bottles. To Lorincz, it became an obsession."
+      "text": "The fuse wasn't lit on June second. It had been burning for two and a half years. Quail Run was a quiet pocket of duplexes along Southwest One-Hundred-Seventh Lane, built around a wide patch of open grass. Every afternoon, neighborhood kids ran across that field — riding bikes, playing tag, tossing water bottles. A.J. Owens lived right across the narrow street with her four kids. Susan Lorincz, fifty-eight, lived in the ground-floor unit right up against that grass. To every other family on the block, it was just kids being kids. To Lorincz, it was war."
     },
     {
-      "id": "b05_escalation_timeline",
+      "id": "b05_prior_calls",
       "type": "narration",
       "mood": "investigative",
-      "sfx": "riser_hit",
+      "sfx_cues": [
+        {"name": "radio_squelch", "offset": 0.2, "gain": 0.32},
+        {"name": "camera_shutter", "offset": 11.5, "gain": 0.32},
+        {"name": "riser_hit", "offset": -2.2, "from_end": true, "gain": 0.36}
+      ],
       "pause": 1.45,
       "pivot": true,
-      "motion_graphic": "mg_escalation_timeline.mp4",
       "visuals": [
-        {"file": "bwc_2106_clip12.mp4", "start": 44.0, "mode": "bwc", "hud": "GRASSY COMMON AREA // PRIOR DISPUTE SITE"},
-        {"file": "bwc_2111_X60A16257.mp4", "start": 146.0, "mode": "bwc", "hud": "MARION COUNTY SO // 6–8 PRIOR CALLS"},
-        {"file": "bwc_2111_X60A16257.mp4", "start": 326.0, "mode": "bwc", "hud": "2021–2023 ESCALATION HISTORY"}
+        {"file": "bwc_2111_X60A16257.mp4", "start": 146.0, "mode": "bwc", "hud": "2021–2023 DISPATCH LOGS"},
+        {"file": "bwc_2111_X60A16257.mp4", "start": 218.0, "mode": "bwc", "hud": "6 TO 8 PRIOR CALLS"},
+        {"file": "bwc_2111_X60A16257.mp4", "start": 326.0, "mode": "bwc", "hud": "MARION COUNTY SO"},
+        {"file": "bwc_2106_clip12.mp4", "start": 116.0, "mode": "bwc", "hud": "JUNE 2, 2023"}
       ],
-      "text": "Official Marion County Sheriff's Office dispatch records later confirmed a relentless pattern. Between January twenty twenty-one and June twenty twenty-three, deputies were summoned to the complex at least six to eight times over disputes involving Lorincz and neighborhood children. She repeatedly called law enforcement accusing kids of trespassing and making noise near her apartment, and multiple witnesses later reported that she yelled racial slurs at the children. Roughly one year before the fatal shooting, after earlier verbal clashes, Lorincz legally purchased a three-eighty caliber handgun. By the evening of June second, twenty twenty-three, two and a half years of simmering hostility was about to ignite."
+      "text": "Deputies knew this address by heart. Between January twenty twenty-one and June twenty twenty-three, Marion County deputies rolled up to Quail Run at least six to eight times over calls involving Lorincz and the neighborhood kids. She kept dialing nine-one-one, accusing children of trespassing and threatening her. Witnesses said she screamed racial slurs at them from her yard. Then, about a year before the shooting, she walked into a store and legally bought a three-eighty caliber handgun. Nobody on that street knew there was now a loaded gun sitting behind that white door."
     },
     {
-      "id": "b06_june2_spark",
+      "id": "b06_midnight_witness_intro",
       "type": "narration",
       "mood": "tension",
-      "sfx": "bass_subtle",
+      "sfx_cues": [
+        {"name": "camera_shutter", "offset": 0.4, "gain": 0.32},
+        {"name": "radio_squelch", "offset": -0.4, "from_end": true, "gain": 0.34}
+      ],
       "pause": 0.45,
       "pivot": false,
       "visuals": [
-        {"file": "bwc_0040_X60A47562.mp4", "start": 12.0, "mode": "bwc", "hud": "WITNESS CANVASS // MARION COUNTY SO"},
-        {"file": "bwc_0040_X60A47562.mp4", "start": 84.0, "mode": "bwc", "hud": "DETECTIVES COLLECTING STATEMENTS"},
-        {"file": "bwc_0040_X60A47562.mp4", "start": 164.0, "mode": "bwc", "hud": "00:42 EDT // INITIAL ACCOUNTS"}
+        {"file": "bwc_0040_X60A47562.mp4", "start": 10.0, "mode": "bwc", "hud": "12:40 AM • WITNESS CANVASS"},
+        {"file": "bwc_0040_X60A47562.mp4", "start": 84.0, "mode": "bwc", "hud": "DETECTIVES ON SCENE"},
+        {"file": "bwc_0040_X60A47562.mp4", "start": 164.0, "mode": "bwc", "hud": "TAKING STATEMENTS"}
       ],
-      "text": "Late that night, past midnight, detectives stood under flashlights along Southwest One-Hundred-Seventh Lane taking formal statements from the children and neighbors who saw how the tragedy began. What sparked the confrontation was not a break-in or an armed threat. It was a child's electronic tablet left behind on the grass. Listen to how one of the young eyewitnesses described those final minutes to a Marion County investigator."
+      "text": "Past midnight, four hours after the gunshot, detectives stood under harsh flashlights taking statements from the kids who saw everything start. It wasn't a break-in. It wasn't a fight. It started with a cheap electronic tablet left behind in the grass. Listen to one of the young eyewitnesses walk an investigator through what happened next."
     },
     {
       "id": "b07_live_witness_skates",
       "type": "bwc_clip",
       "mood": "tension",
-      "sfx": "data_tick",
+      "sfx_cues": [],
       "pause": 0.65,
       "pivot": false,
       "bwc_file": "bwc_0040_X60A47562.mp4",
       "bwc_start": 697.5,
       "bwc_duration": 36.0,
-      "hud_label": "LIVE BODYCAM // EYEWITNESS INTERVIEW // 00:52 EDT",
-      "captions": [
-        {"offset": 0.5, "end": 4.2, "speaker": "WITNESS", "text": "My brother left his tablet on the field."},
-        {"offset": 4.5, "end": 6.4, "speaker": "DEPUTY", "text": "So what did you guys do?"},
-        {"offset": 9.0, "end": 12.2, "speaker": "DEPUTY", "text": "Your brother left his tablet out in that open field right there with that sign?"},
-        {"offset": 12.3, "end": 14.0, "speaker": "WITNESS", "text": "Yeah."},
-        {"offset": 18.8, "end": 21.8, "speaker": "WITNESS", "text": "He asked for it back..."},
-        {"offset": 24.5, "end": 28.5, "speaker": "WITNESS", "text": "And then she threw roller skates at him."},
-        {"offset": 29.8, "end": 34.5, "speaker": "DEPUTY", "text": "So he left his tablet in the field and y'all went back to get it?"},
-        {"offset": 34.6, "end": 35.8, "speaker": "WITNESS", "text": "Yeah."}
-      ]
+      "hud_label": "LIVE BODYCAM AUDIO • 12:52 AM",
+      "default_speaker": "WITNESS"
     },
     {
-      "id": "b08_911_and_door",
+      "id": "b08_the_door_and_911",
       "type": "narration",
       "mood": "tension",
-      "sfx": "boom_impact",
-      "pause": 0.55,
+      "sfx_cues": [
+        {"name": "heartbeat", "offset": 1.0, "gain": 0.32},
+        {"name": "camera_shutter", "offset": 14.0, "gain": 0.34},
+        {"name": "door_knock", "offset": 23.0, "gain": 0.48}
+      ],
+      "pause": 0.50,
       "pivot": false,
-      "motion_graphic": "mg_editorial_911_calls.mp4",
       "visuals": [
-        {"file": "bwc_2111_X60A16257.mp4", "start": 38.0, "mode": "bwc", "hud": "APARTMENT EXTERIOR // PATIO & ENTRY"},
-        {"file": "bwc_2106_clip12.mp4", "start": 54.0, "mode": "bwc", "hud": "WALKWAY TO FRONT DOOR"},
-        {"file": "bwc_2106_clip12.mp4", "start": 97.5, "mode": "bwc", "hud": "FRONT ENTRYWAY // CLOSED METAL DOOR"}
+        {"file": "bwc_2111_X60A16257.mp4", "start": 38.0, "mode": "bwc", "hud": "PATIO & ENTRYWAY"},
+        {"file": "bwc_2106_clip12.mp4", "start": 54.0, "mode": "bwc", "hud": "WALKWAY TO DOOR"},
+        {"file": "bwc_2106_clip12.mp4", "start": 97.5, "mode": "bwc", "hud": "WINDOWLESS STEEL DOOR"},
+        {"file": "bwc_2111_X60A16257.mp4", "start": 254.0, "mode": "bwc", "hud": "9:00 PM • CONFRONTATION"}
       ],
-      "text": "According to the arrest affidavit, after Susan Lorincz took the child's tablet, hurled a roller skate that struck a nine-year-old boy, and swung an umbrella when two of the children came back for the device, the kids ran across the street to tell their mother. Inside her apartment, Lorincz dialed nine-one-one, claiming she feared for her life because children were near her patio. The dispatcher gave her a clear, simple instruction: stay inside, keep your doors locked, and wait for deputies who were already on the way."
+      "text": "She took the boy's tablet. When the nine-year-old came back for it, she hurled a roller skate straight at him, hitting him. When two kids came back again, she swung an umbrella at them. Terrified, the children ran across the street to get their mother. Inside Apartment B, Susan Lorincz dialed nine-one-one, claiming she feared for her life. The dispatcher told her something simple: stay inside, keep your doors locked, deputies are on the way. Seconds later, A.J. Owens walked across the street with her nine-year-old son. She was completely unarmed. She stepped up to that closed metal door — and knocked."
     },
     {
-      "id": "b09_forensic_shot",
+      "id": "b09_the_fatal_shot",
       "type": "narration",
       "mood": "tension",
-      "sfx": "bass_drop",
-      "pause": 1.50,
+      "sfx_cues": [
+        {"name": "heartbeat", "offset": 0.2, "gain": 0.36},
+        {"name": "riser_hit", "offset": 12.0, "gain": 0.40},
+        {"name": "boom_impact", "offset": 13.8, "gain": 0.55},
+        {"name": "camera_shutter", "offset": 21.0, "gain": 0.34},
+        {"name": "police_siren", "offset": 25.0, "gain": 0.22}
+      ],
+      "pause": 1.55,
       "pivot": true,
-      "motion_graphic": "mg_door_forensics.mp4",
       "visuals": [
-        {"file": "bwc_2106_clip12.mp4", "start": 116.0, "mode": "bwc", "hud": "EMERGENCY RESPONSE // 21:08 EDT"},
-        {"file": "fleet_2104_dual.mp4", "start": 798.0, "mode": "bwc", "hud": "EMS ARRIVING ON SCENE"},
-        {"file": "bwc_2111_X60A16257.mp4", "start": 218.0, "mode": "bwc", "hud": "MARION COUNTY SO // CRITICAL INCIDENT"}
+        {"file": "bwc_2106_clip12.mp4", "start": 96.5, "mode": "bwc", "hud": "DEADBOLTED FROM INSIDE"},
+        {"file": "bwc_2106_clip12.mp4", "start": 116.0, "mode": "bwc", "hud": "SINGLE .380 ROUND"},
+        {"file": "fleet_2104_dual.mp4", "start": 798.0, "mode": "bwc", "hud": "EMS RESPONDING"},
+        {"file": "bwc_2111_X60A16257.mp4", "start": 362.0, "mode": "bwc", "hud": "CRITICAL INCIDENT"}
       ],
-      "text": "Moments later, Ajike Owens walked across the street with her nine-year-old son to confront her neighbor. She was completely unarmed. She stepped onto the concrete entryway and knocked loudly on the closed, windowless steel front door. That door was locked and deadbolted from the inside. There was no broken latch, no splintered frame, and no breach of the threshold. Without ever opening the door to see who stood outside, Susan Lorincz aimed her three-eighty caliber handgun directly at the metal panel and pulled the trigger. The bullet tore straight through the steel door and struck Ajike Owens in the upper chest. Moments later, Lorincz called nine-one-one a second time to report that she had shot someone through her door."
+      "text": "The door had no window. It was solid steel, shut tight, deadbolt thrown from the inside. Nobody pried the lock. Nobody cracked the frame. Susan Lorincz didn't open it. She didn't wait two more minutes for the patrol cars already speeding down her road. She raised her three-eighty, aimed straight at the closed metal door, and pulled the trigger. One shot ripped straight through the steel and tore into A.J. Owens' chest — right in front of her little boy. Seconds later, Lorincz called nine-one-one again. I just shot someone through my door."
     },
     {
-      "id": "b10_chilling_cruiser_setup",
+      "id": "b10_cruiser_setup",
       "type": "narration",
       "mood": "tension",
-      "sfx": "bass_subtle",
+      "sfx_cues": [
+        {"name": "bass_subtle", "offset": 0.3, "gain": 0.30},
+        {"name": "radio_squelch", "offset": -0.4, "from_end": true, "gain": 0.35}
+      ],
       "pause": 0.45,
       "pivot": false,
       "visuals": [
-        {"file": "fleet_2104_dual.mp4", "start": 322.0, "mode": "bwc", "hud": "AXON FLEET 3 // PATROL UNIT ON SCENE"},
-        {"file": "fleet_2104_dual.mp4", "start": 562.0, "mode": "bwc", "hud": "LORINCZ SEATED IN PATROL CRUISER"}
+        {"file": "fleet_2104_dual.mp4", "start": 322.0, "mode": "bwc", "hud": "PATROL UNIT ON SCENE"},
+        {"file": "fleet_2104_dual.mp4", "start": 562.0, "mode": "bwc", "hud": "AXON FLEET 3 • 9:09 PM"}
       ],
-      "text": "Within minutes, deputies detained Susan Lorincz and placed her inside the back seat of a patrol cruiser while emergency crews fought desperately to save Ajike Owens nearby. What the patrol vehicle's Axon Fleet microphone recorded next would strike investigators and viewers alike. Even as paramedics rushed her dying neighbor toward the hospital, Lorincz's immediate concern was the same obsession that had driven the feud for years."
+      "text": "Deputies walked Lorincz to the back seat of a patrol car while paramedics fought to keep A.J. alive just yards away. The dashboard camera was rolling. The cabin mic was hot. Listen to what Susan Lorincz cared about most in the minutes after shooting her neighbor."
     },
     {
       "id": "b11_live_cruiser_audio",
       "type": "bwc_clip",
       "mood": "tension",
-      "sfx": "glitch_hit",
-      "pause": 1.45,
+      "sfx_cues": [
+        {"name": "bass_drop", "offset": -0.2, "from_end": true, "gain": 0.42}
+      ],
+      "pause": 1.50,
       "pivot": true,
       "bwc_file": "fleet_2104_dual.mp4",
       "bwc_start": 283.0,
       "bwc_duration": 22.0,
-      "hud_label": "LIVE CRUISER AUDIO // AXON FLEET 3 // 21:09 EDT",
-      "captions": [
-        {"offset": 0.5, "end": 2.8, "speaker": "SUSPECT", "text": "I know you're standing in the house..."},
-        {"offset": 3.0, "end": 16.5, "speaker": "SUSPECT", "text": "Please lock my house for me, please."},
-        {"offset": 17.3, "end": 18.6, "speaker": "DEPUTY", "text": "I will do that."},
-        {"offset": 18.7, "end": 21.8, "speaker": "SUSPECT", "text": "Yeah, I don't want the kids running in there, too much stuff in there."}
-      ]
+      "video_override_file": "fleet_2104_dual.mp4",
+      "video_override_start": 325.0,
+      "hud_label": "LIVE PATROL CAR AUDIO • 9:09 PM",
+      "default_speaker": "SUSPECT"
     },
     {
-      "id": "b12_crime_scene_tape",
+      "id": "b12_securing_the_scene",
       "type": "narration",
       "mood": "investigative",
-      "sfx": "whoosh_fast",
+      "sfx_cues": [
+        {"name": "camera_shutter", "offset": 4.0, "gain": 0.34},
+        {"name": "camera_shutter", "offset": 11.0, "gain": 0.34},
+        {"name": "radio_squelch", "offset": -0.4, "from_end": true, "gain": 0.34}
+      ],
       "pause": 0.45,
       "pivot": false,
       "visuals": [
-        {"file": "bwc_2111_X60A16257.mp4", "start": 110.0, "mode": "bwc", "hud": "AXON BODY 3 // 21:12 EDT // PERIMETER"},
-        {"file": "bwc_2111_X60A16257.mp4", "start": 288.0, "mode": "bwc", "hud": "CRIME SCENE PRESERVATION // QUAIL RUN"},
-        {"file": "bwc_2111_X60A16257.mp4", "start": 398.0, "mode": "bwc", "hud": "MARION COUNTY SO // SCENE SECURED"}
+        {"file": "bwc_2111_X60A16257.mp4", "start": 110.0, "mode": "bwc", "hud": "9:12 PM • PERIMETER"},
+        {"file": "bwc_2111_X60A16257.mp4", "start": 288.0, "mode": "bwc", "hud": "CRIME SCENE TAPE"},
+        {"file": "bwc_2111_X60A16257.mp4", "start": 398.0, "mode": "bwc", "hud": "PRESERVING EVIDENCE"}
       ],
-      "text": "Outside the apartment, Marion County deputies quickly recognized that every inch of that entryway — especially the locked door and its bullet hole — would become the decisive physical evidence in a major homicide investigation. Deputies confirmed the interior was empty and untouched before roping off the entire perimeter with yellow crime scene tape."
+      "text": "Please lock my house. I don't want the kids running in there. That was her worry while her neighbor was dying. Out on the lawn, deputies already knew that front door — untouched, locked, with a single bullet hole punched clean through it — would make or break this entire case."
     },
     {
       "id": "b13_live_perimeter",
       "type": "bwc_clip",
       "mood": "investigative",
-      "sfx": "data_tick",
+      "sfx_cues": [],
       "pause": 0.60,
       "pivot": false,
       "bwc_file": "bwc_2111_X60A16257.mp4",
       "bwc_start": 134.5,
       "bwc_duration": 19.0,
-      "hud_label": "LIVE BODYCAM // SCENE PERIMETER // 21:13 EDT",
-      "captions": [
-        {"offset": 0.3, "end": 4.2, "speaker": "DEPUTY", "text": "I don't want to go too far because I want to make sure that house is okay."},
-        {"offset": 5.2, "end": 7.4, "speaker": "DEPUTY", "text": "We cleared the house. That's all we did."},
-        {"offset": 7.5, "end": 9.8, "speaker": "DEPUTY", "text": "No people in there. We didn't touch anything else."},
-        {"offset": 12.2, "end": 18.2, "speaker": "DEPUTY", "text": "Get some tape. Let's rope this whole area. Whole thing."}
-      ]
+      "hud_label": "LIVE BODYCAM AUDIO • 9:13 PM",
+      "default_speaker": "DEPUTY"
     },
     {
-      "id": "b14_neighborhood_shock",
+      "id": "b14_the_street_reacts",
       "type": "narration",
       "mood": "reflective",
-      "sfx": "bass_subtle",
+      "sfx_cues": [
+        {"name": "bass_subtle", "offset": 0.5, "gain": 0.28},
+        {"name": "radio_squelch", "offset": -0.4, "from_end": true, "gain": 0.30}
+      ],
       "pause": 0.45,
       "pivot": false,
       "visuals": [
-        {"file": "bwc_2218_X60A1781B.mp4", "start": 322.0, "mode": "bwc", "hud": "22:23 EDT // NEIGHBORS GATHERING"},
-        {"file": "bwc_2218_X60A1781B.mp4", "start": 481.0, "mode": "bwc", "hud": "QUAIL RUN RESIDENTS // AFTERMATH"},
-        {"file": "bwc_2218_X60A1781B.mp4", "start": 801.0, "mode": "bwc", "hud": "COMMUNITY SHOCK // OCALA, FL"}
+        {"file": "bwc_2218_X60A1781B.mp4", "start": 322.0, "mode": "bwc", "hud": "10:23 PM • QUAIL RUN"},
+        {"file": "bwc_2218_X60A1781B.mp4", "start": 481.0, "mode": "bwc", "hud": "NEIGHBORS GATHERING"},
+        {"file": "bwc_2218_X60A1781B.mp4", "start": 801.0, "mode": "bwc", "hud": "WORD REACHES THE BLOCK"}
       ],
-      "text": "As word spread across Quail Run that Ajike Owens had died at the hospital, dozens of neighbors stepped out onto the lit street. Many knew both women. They knew the children who played on that grass every afternoon, and they struggled to comprehend how a dispute over kids playing outside had turned deadly."
+      "text": "Then the worst news reached the block. Ajike Owens didn't make it. She was pronounced dead at the hospital. Neighbors poured out into the flashing lights, staring at the yellow tape stretched across the same yard their kids ran across hours earlier."
     },
     {
       "id": "b15_live_neighbor",
       "type": "bwc_clip",
       "mood": "reflective",
-      "sfx": "data_tick",
+      "sfx_cues": [],
       "pause": 1.45,
       "pivot": true,
       "bwc_file": "bwc_2218_X60A1781B.mp4",
       "bwc_start": 904.0,
       "bwc_duration": 18.5,
-      "hud_label": "LIVE BODYCAM // NEIGHBOR REACTION // 22:33 EDT",
-      "captions": [
-        {"offset": 0.6, "end": 4.5, "speaker": "WITNESS", "text": "The situation is just totally different, you know what I mean?"},
-        {"offset": 4.8, "end": 6.2, "speaker": "WITNESS", "text": "And that's your neighbor."},
-        {"offset": 6.8, "end": 9.2, "speaker": "WITNESS", "text": "It's kids, man."},
-        {"offset": 9.8, "end": 14.5, "speaker": "WITNESS", "text": "They were just playing out there."}
-      ]
+      "hud_label": "LIVE BODYCAM AUDIO • 10:33 PM",
+      "default_speaker": "WITNESS"
     },
     {
-      "id": "b16_stand_your_ground_delay",
+      "id": "b16_stand_your_ground",
       "type": "narration",
       "mood": "investigative",
-      "sfx": "boom_impact",
+      "sfx_cues": [
+        {"name": "boom_impact", "offset": 0.1, "gain": 0.36},
+        {"name": "paper_flip", "offset": 12.0, "gain": 0.30},
+        {"name": "camera_shutter", "offset": 24.0, "gain": 0.32}
+      ],
       "pause": 0.55,
       "pivot": false,
-      "motion_graphic": "mg_stand_your_ground.mp4",
       "visuals": [
-        {"file": "bwc_2111_X60A16257.mp4", "start": 434.0, "mode": "bwc", "hud": "FLORIDA STATUTE 776.012 REVIEW"},
-        {"file": "bwc_0040_X60A47562.mp4", "start": 322.0, "mode": "bwc", "hud": "DETECTIVES BUILDING CASE FILE"},
-        {"file": "fleet_2104_dual.mp4", "start": 641.0, "mode": "bwc", "hud": "INVESTIGATIVE SCENE LOGS"}
+        {"file": "bwc_2111_X60A16257.mp4", "start": 434.0, "mode": "bwc", "hud": "STAND YOUR GROUND CLAIM"},
+        {"file": "bwc_0040_X60A47562.mp4", "start": 322.0, "mode": "bwc", "hud": "INVESTIGATION UNDERWAY"},
+        {"file": "fleet_2104_dual.mp4", "start": 641.0, "mode": "bwc", "hud": "FLORIDA STATUTE 776.012"},
+        {"file": "bwc_0040_X60A47562.mp4", "start": 402.0, "mode": "bwc", "hud": "WITNESS INTERVIEWS"}
       ],
-      "text": "During her initial questioning with detectives, Susan Lorincz invoked Florida's controversial Stand Your Ground statute. She claimed she was terrified for her life and alleged that Ajike Owens had been trying to break down her front door. Under Florida Statute seven-seventy-six point zero-one-two, law enforcement agencies cannot simply arrest a shooter who raises a prima facie claim of lawful self-defense; investigators are legally required to gather physical and testimonial evidence first to determine whether probable cause exists that the force was unlawful."
+      "text": "Back at headquarters, Susan Lorincz played the card that freezes Florida homicide investigations in their tracks: Stand Your Ground. She told detectives she was terrified, claiming A.J. was trying to smash through her front door to hurt her. Under Florida law, once a shooter claims self-defense, deputies cannot simply slap on handcuffs and sort it out later. They have to prove the self-defense story doesn't hold up before making an arrest — or risk handing the shooter legal immunity."
     },
     {
-      "id": "b17_four_day_outcry",
-      "type": "narration",
-      "mood": "investigative",
-      "sfx": "riser_hit",
-      "pause": 0.55,
-      "pivot": false,
-      "motion_graphic": "mg_editorial_four_day_delay.mp4",
-      "visuals": [
-        {"file": "bwc_2218_X60A1781B.mp4", "start": 1040.0, "mode": "bwc", "hud": "JUNE 2–6, 2023 // FOUR-DAY INVESTIGATION"},
-        {"file": "bwc_2111_X60A16257.mp4", "start": 506.0, "mode": "bwc", "hud": "MARION COUNTY SHERIFF'S OFFICE"},
-        {"file": "bwc_0040_X60A47562.mp4", "start": 402.0, "mode": "bwc", "hud": "WITNESS INTERVIEWS & FORENSICS"}
-      ],
-      "text": "When Lorincz was released without arrest on the night of June second, grief quickly turned into public outrage. Residents held vigils across Ocala, civil rights attorneys joined the Owens family, and national media descended on Marion County. Sheriff Billy Woods faced intense pressure at press briefings, explaining that rushing a flawed arrest could accidentally hand the defense legal immunity under Florida law. Behind closed doors, detectives methodically compared Lorincz's story against the physical door, the ballistic trajectory, her own nine-one-one recordings, and every child and adult eyewitness statement."
-    },
-    {
-      "id": "b18_june6_arrest_and_charges",
+      "id": "b17_four_days_of_anger",
       "type": "narration",
       "mood": "tension",
-      "sfx": "boom_impact",
+      "sfx_cues": [
+        {"name": "riser_hit", "offset": 18.0, "gain": 0.36},
+        {"name": "camera_shutter", "offset": 26.0, "gain": 0.34}
+      ],
+      "pause": 0.55,
+      "pivot": false,
+      "visuals": [
+        {"file": "bwc_2218_X60A1781B.mp4", "start": 1040.0, "mode": "bwc", "hud": "JUNE 2–6 • FOUR DAYS"},
+        {"file": "bwc_2111_X60A16257.mp4", "start": 506.0, "mode": "bwc", "hud": "PUBLIC OUTCRY"},
+        {"file": "fleet_2104_dual.mp4", "start": 721.0, "mode": "bwc", "hud": "MARION COUNTY SO"},
+        {"file": "bwc_0040_X60A47562.mp4", "start": 242.0, "mode": "bwc", "hud": "BUILDING PROBABLE CAUSE"}
+      ],
+      "text": "So when Lorincz walked out without charges that night, Ocala erupted. Vigils turned into protests. National news vans lined the streets. Sheriff Billy Woods stood at the podium taking heat from every direction, warning the public that a rushed arrest could blow up the prosecution. Behind the scenes, his detectives went line by line through the nine-one-one audio, every child's statement, and the physical condition of that solid steel door."
+    },
+    {
+      "id": "b18_june6_arrest",
+      "type": "narration",
+      "mood": "tension",
+      "sfx_cues": [
+        {"name": "boom_impact", "offset": 0.1, "gain": 0.44},
+        {"name": "camera_shutter", "offset": 9.0, "gain": 0.36},
+        {"name": "camera_shutter", "offset": 18.5, "gain": 0.36}
+      ],
       "pause": 1.45,
       "pivot": true,
-      "motion_graphic": "mg_editorial_sheriff_arrest.mp4",
       "visuals": [
-        {"file": "bwc_2106_clip12.mp4", "start": 87.5, "mode": "bwc", "hud": "SUSAN LORINCZ // MARION COUNTY CASE"},
-        {"file": "fleet_2104_dual.mp4", "start": 721.0, "mode": "bwc", "hud": "JUNE 6, 2023 // FORMAL ARREST"}
+        {"file": "bwc_2106_clip12.mp4", "start": 87.5, "mode": "bwc", "hud": "JUNE 6, 2023 • ARRESTED"},
+        {"file": "bwc_2111_X60A16257.mp4", "start": 292.0, "mode": "bwc", "hud": "NO FORCED ENTRY"},
+        {"file": "fleet_2104_dual.mp4", "start": 960.0, "mode": "bwc", "hud": "CHARGES FILED"}
       ],
-      "text": "Four days later, on June sixth, twenty twenty-three, the evidence dismantled the self-defense claim completely. There was no forced entry. Ajike Owens was unarmed on the other side of a solid, deadbolted metal door, and deputies had already been dispatched to the residence. Standing before cameras, Sheriff Billy Woods announced that Susan Lorincz had been placed under arrest, calling the shooting not lawful self-defense, but in his words, simply a killing."
+      "text": "Four days later, on June sixth, twenty twenty-three, her story collapsed completely. No forced entry. No weapon. A deadbolted metal door between them, and deputies already minutes away. Sheriff Woods stepped back up to the microphones and announced the arrest. This was not Stand Your Ground. In his words, it was simply a killing. Deputies booked Susan Lorincz on manslaughter with a firearm, culpable negligence, battery for throwing that roller skate, and two counts of assault."
     },
     {
-      "id": "b19_charges_breakdown",
-      "type": "narration",
-      "mood": "investigative",
-      "sfx": "data_tick",
-      "pause": 0.55,
-      "pivot": false,
-      "motion_graphic": "mg_charges_breakdown.mp4",
-      "visuals": [
-        {"file": "bwc_2111_X60A16257.mp4", "start": 254.0, "mode": "bwc", "hud": "FIFTH JUDICIAL CIRCUIT PROSECUTION"},
-        {"file": "fleet_2104_dual.mp4", "start": 960.0, "mode": "bwc", "hud": "STATE ATTORNEY BILL GLADSON"}
-      ],
-      "text": "Deputies booked Lorincz on manslaughter with a firearm, culpable negligence, battery for throwing the roller skate at Owens' nine-year-old son, and two counts of assault. State Attorney Bill Gladson formally prosecuted the lead charge of manslaughter with a firearm — a first-degree felony carrying up to thirty years in Florida state prison — setting the stage for a closely watched trial in Marion County Circuit Court."
-    },
-    {
-      "id": "b20_trial_verdict",
+      "id": "b19_trial_and_verdict",
       "type": "narration",
       "mood": "tension",
-      "sfx": "boom_impact",
-      "pause": 0.65,
-      "pivot": false,
-      "motion_graphic": "mg_trial_verdict.mp4",
-      "visuals": [
-        {"file": "bwc_2106_clip12.mp4", "start": 31.0, "mode": "bwc", "hud": "AUGUST 16, 2024 // TRIAL VERDICT"},
-        {"file": "bwc_2218_X60A1781B.mp4", "start": 1120.0, "mode": "bwc", "hud": "JURY REJECTS SELF-DEFENSE CLAIM"}
+      "sfx_cues": [
+        {"name": "heartbeat", "offset": 12.0, "gain": 0.34},
+        {"name": "gavel", "offset": 27.5, "gain": 0.52},
+        {"name": "camera_shutter", "offset": 28.5, "gain": 0.36}
       ],
-      "text": "At trial in August twenty twenty-four, defense attorneys argued that past trauma and overwhelming distress caused Lorincz to genuinely believe she was in mortal danger. Prosecutors pointed jurors straight back to the unbreakable physical reality captured on the night of June second: a locked steel door, a phone line already connected to emergency dispatch, and an unarmed mother standing outside. On August sixteenth, twenty twenty-four, after roughly two and a half hours of deliberation, the six-person jury rejected Lorincz's self-defense claim and returned a unanimous verdict: guilty of manslaughter with a firearm."
+      "pause": 0.70,
+      "pivot": false,
+      "visuals": [
+        {"file": "bwc_2106_clip12.mp4", "start": 28.0, "mode": "bwc", "hud": "AUGUST 2024 • TRIAL"},
+        {"file": "bwc_2218_X60A1781B.mp4", "start": 1120.0, "mode": "bwc", "hud": "MARION COUNTY COURT"},
+        {"file": "bwc_2111_X60A16257.mp4", "start": 470.0, "mode": "bwc", "hud": "AUGUST 16 • VERDICT"},
+        {"file": "bwc_2106_clip12.mp4", "start": 98.0, "mode": "bwc", "hud": "GUILTY • MANSLAUGHTER"}
+      ],
+      "text": "In August twenty twenty-four, State Attorney Bill Gladson's team took her to trial for manslaughter with a firearm — up to thirty years in prison. Her defense pointed to past trauma and panic, arguing she truly believed her life was on the line. Prosecutors kept coming back to the one fact nobody could argue away: she stood safe behind a locked steel door with police already on the way, and fired anyway. On August sixteenth, twenty twenty-four, the six-person jury needed just two and a half hours. Guilty."
     },
     {
-      "id": "b21_sentencing_and_closing",
+      "id": "b20_sentencing_closing",
       "type": "narration",
       "mood": "reflective",
-      "sfx": "epic_braam",
-      "pause": 1.20,
-      "pivot": false,
-      "motion_graphic": "mg_sentencing_25yr.mp4",
-      "visuals": [
-        {"file": "bwc_2111_X60A16257.mp4", "start": 470.0, "mode": "bwc", "hud": "NOVEMBER 25, 2024 // SENTENCING"},
-        {"file": "fleet_2104_dual.mp4", "start": 1120.0, "mode": "bwc", "hud": "QUAIL RUN // OCALA, FLORIDA"},
-        {"file": "fleet_2104_dual.mp4", "start": 1185.0, "mode": "bwc", "hud": "IN MEMORY OF AJIKE 'AJ' OWENS"}
+      "sfx_cues": [
+        {"name": "epic_braam", "offset": 0.1, "gain": 0.38},
+        {"name": "cell_door", "offset": 25.0, "gain": 0.48},
+        {"name": "camera_shutter", "offset": 26.2, "gain": 0.32}
       ],
-      "text": "Three months later, on November twenty-fifth, twenty twenty-four, Susan Lorincz — now sixty years old — stood before Circuit Judge Robert Hodges for sentencing. While noting she had no prior criminal record, Judge Hodges concluded that the shooting was completely unnecessary and based more in anger than in fear, observing that she had been safely behind a locked door with help already on the way. He sentenced Susan Lorincz to twenty-five years in Florida state prison. A years-long dispute over children playing on a patch of neighborhood grass had ended four children's time with their mother — and left a permanent reminder that fear behind a locked door is not a license to pull a trigger."
+      "pause": 1.30,
+      "pivot": false,
+      "visuals": [
+        {"file": "fleet_2104_dual.mp4", "start": 1120.0, "mode": "bwc", "hud": "NOV 25, 2024 • SENTENCING"},
+        {"file": "bwc_2218_X60A1781B.mp4", "start": 162.0, "mode": "bwc", "hud": "25 YEARS STATE PRISON"},
+        {"file": "bwc_2111_X60A16257.mp4", "start": 530.0, "mode": "bwc", "hud": "OCALA, FLORIDA"},
+        {"file": "fleet_2104_dual.mp4", "start": 1185.0, "mode": "bwc", "hud": "AJIKE 'AJ' OWENS • 1987–2023"}
+      ],
+      "text": "Three months later, on November twenty-fifth, twenty twenty-four, Susan Lorincz — now sixty years old — stood before Circuit Judge Robert Hodges. Even without a prior criminal record, the judge didn't blink. He called the shooting completely unnecessary, saying it was driven more by anger than by fear. His sentence: twenty-five years in Florida state prison. Four kids in Ocala grew up without their mother over a patch of grass, a roller skate, and a single shot fired through a locked door."
     }
   ]
 }
