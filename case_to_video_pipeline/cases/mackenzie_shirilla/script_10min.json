@@ -1,0 +1,355 @@
+{
+  "case_slug": "mackenzie_shirilla",
+  "output_filename": "Mackenzie_Shirilla_100MPH_10min_Final.mp4",
+  "drive_folder_name": "Mackenzie Shirilla - Hell on Wheels (10min Sample)",
+  "youtube_title": "Teen Slams Car Into Brick Building at 100 MPH — Then Life360 Exposes Her Lie",
+  "whisper_prompt": "Strongsville Ohio police bodycam and interview room. Mackenzie Shirilla, Dominic Russo, Davion Flanagan, Progress Drive, Plidco brick building, Life360, 90 miles an hour, 100 miles an hour, hard brake, tire tracks, grass, rocks, hostage in the car, texted at 5:35, search warrant, Toyota Camry, black box, my son, keys, camera angle, building shakes.",
+  "bwc_files": {
+    "11_0731_0620_FRONT_1080p.mp4": "1mYRY-azsBCEhSF640c5uu_qPmjtCRJOL",
+    "17_0731_0623_FRONT_720p.mp4": "1RUBMNBcKAThLuWcwvN1V-7kT72bfbvmq",
+    "18_0731_0624_BWC.mp4": "1luj5p-2JEPO6a-jtbdA4yZxC-zpq3Nvf",
+    "30_0731_0746_BWC.mp4": "18-YS89-X94AhnS4tejbc9kbaVAIBQ3Z1",
+    "32_0731_0749_BWC.mp4": "1PTXjJwhehTFF9DaIrfJQzrSnWAcv1eFC",
+    "44_0731_0848_FRONT_720p.mp4": "1QNh8cXvp8ztwy6QUQ-G6zxoG0-tcO9bn",
+    "52_0801_1945_BWC.mp4": "1SvWGunCdIypeht5oe00JtBdLG4xP1a5A",
+    "53_0802_1704_BWC.mp4": "12tu1f14nPxdthI1_81Wb5shJtiqYzBxc",
+    "56_0802_1955_BWC.mp4": "1eM8680XCF2uDFElMP2b6eVQu3Svw4IkU",
+    "57_0802_2004_BWC.mp4": "1-1zIv1HnP-vOZBaTkz5cAwakVlQPJQnY"
+  },
+  "thumbnail_source": {
+    "file": "11_0731_0620_FRONT_1080p.mp4",
+    "time_sec": 971.0,
+    "target_xy": [250, 385],
+    "arrow_start_xy": [485, 535],
+    "arrow_ctrl_xy": [345, 520],
+    "callout_text": "100 MPH • NO BRAKES",
+    "callout_xy": [385, 560],
+    "output_name": "YouTube_Thumbnail_Mackenzie_Shirilla.png"
+  },
+  "intro_visual": {
+    "file": "53_0802_1704_BWC.mp4",
+    "start": 69.5
+  },
+  "outro_visual": {
+    "file": "11_0731_0620_FRONT_1080p.mp4",
+    "start": 1380.0
+  },
+  "beats": [
+    {
+      "id": "b01_cold_open_life360",
+      "type": "bwc_clip",
+      "mood": "tension",
+      "sfx_cues": [
+        {"name": "bass_drop", "offset": 0.0, "gain": 0.36}
+      ],
+      "pause": 0.10,
+      "pivot": false,
+      "bwc_file": "53_0802_1704_BWC.mp4",
+      "bwc_start": 69.5,
+      "bwc_duration": 18.5,
+      "scene_stamp": "Strongsville Police HQ • August 2, 2022",
+      "default_speaker": "WITNESS"
+    },
+    {
+      "id": "b02_cold_open_freeze",
+      "type": "freeze",
+      "mood": "tension",
+      "sfx_cues": [
+        {"name": "camera_shutter", "offset": 0.02, "gain": 0.56},
+        {"name": "boom_impact", "offset": 0.05, "gain": 0.46}
+      ],
+      "bwc_file": "52_0801_1945_BWC.mp4",
+      "bwc_time": 70.5,
+      "duration": 1.8,
+      "pause": 0.0
+    },
+    {
+      "id": "b03_hook_narration",
+      "type": "narration",
+      "mood": "tension",
+      "sfx_cues": [
+        {"name": "police_siren", "offset": 5.5, "gain": 0.24},
+        {"name": "radio_squelch", "offset": -0.4, "from_end": true, "gain": 0.36}
+      ],
+      "pause": 0.65,
+      "pivot": true,
+      "visuals": [
+        {"file": "11_0731_0620_FRONT_1080p.mp4", "start": 126.0},
+        {"file": "11_0731_0620_FRONT_1080p.mp4", "start": 549.0},
+        {"file": "11_0731_0620_FRONT_1080p.mp4", "start": 971.0},
+        {"file": "17_0731_0623_FRONT_720p.mp4", "start": 34.0}
+      ],
+      "scene_stamp": "July 31, 2022 • 6:20 AM • Strongsville, Ohio",
+      "text": "At first, Strongsville police thought they were looking at a horrific early-morning car crash. Two young men — twenty-year-old Dominic Russo and nineteen-year-old Davion Flanagan — lay dead inside a crushed Toyota Camry slammed straight into a solid brick building. The seventeen-year-old driver, Dominic's girlfriend Mackenzie Shirilla, survived. Everyone hoped it was a freak accident. Until two days later, when the victims' friends walked into police headquarters with a phone tracking app — and exposed a terrifying secret."
+    },
+    {
+      "id": "b04_bridge_discovery",
+      "type": "narration",
+      "mood": "investigative",
+      "sfx_cues": [
+        {"name": "bass_subtle", "offset": 0.2, "gain": 0.30},
+        {"name": "radio_squelch", "offset": -0.4, "from_end": true, "gain": 0.34}
+      ],
+      "pause": 0.35,
+      "pivot": false,
+      "visuals": [
+        {"file": "17_0731_0623_FRONT_720p.mp4", "start": 255.0},
+        {"file": "18_0731_0624_BWC.mp4", "start": 47.0}
+      ],
+      "text": "Rewind forty-eight hours to sunrise on July thirty-first, twenty twenty-two. A passerby driving through an empty industrial park spotted the mangled Camry wedged into the back of a brick factory and dialed nine-one-one."
+    },
+    {
+      "id": "b05_live_911_caller",
+      "type": "bwc_clip",
+      "mood": "investigative",
+      "sfx_cues": [],
+      "pause": 0.50,
+      "pivot": false,
+      "bwc_file": "18_0731_0624_BWC.mp4",
+      "bwc_start": 107.0,
+      "bwc_duration": 27.0,
+      "scene_stamp": "6:25 AM • First Witness on Scene",
+      "default_speaker": "WITNESS"
+    },
+    {
+      "id": "b06_bridge_no_skids",
+      "type": "narration",
+      "mood": "investigative",
+      "sfx_cues": [
+        {"name": "camera_shutter", "offset": 4.5, "gain": 0.36},
+        {"name": "radio_squelch", "offset": -0.4, "from_end": true, "gain": 0.34}
+      ],
+      "pause": 0.40,
+      "pivot": false,
+      "visuals": [
+        {"file": "30_0731_0746_BWC.mp4", "start": 166.0},
+        {"file": "30_0731_0746_BWC.mp4", "start": 293.0},
+        {"file": "32_0731_0749_BWC.mp4", "start": 42.0}
+      ],
+      "text": "As the sun climbed over Progress Drive, crash investigators noticed something disturbing. There were no heavy brake marks on the asphalt. The car had torn off the road, sailed across the lawn, and smashed head-on into the brick wall of the Plidco building so hard that officers checked inside cameras to see if the entire building shook."
+    },
+    {
+      "id": "b07_live_building_shook",
+      "type": "bwc_clip",
+      "mood": "investigative",
+      "sfx_cues": [],
+      "pause": 0.25,
+      "pivot": false,
+      "bwc_file": "30_0731_0746_BWC.mp4",
+      "bwc_start": 134.0,
+      "bwc_duration": 22.0,
+      "scene_stamp": "7:48 AM • Plidco Brick Building",
+      "default_speaker": "DEPUTY"
+    },
+    {
+      "id": "b08_freeze_brick_wall",
+      "type": "freeze",
+      "mood": "tension",
+      "sfx_cues": [
+        {"name": "camera_shutter", "offset": 0.02, "gain": 0.54},
+        {"name": "boom_impact", "offset": 0.05, "gain": 0.38}
+      ],
+      "bwc_file": "30_0731_0746_BWC.mp4",
+      "bwc_time": 421.0,
+      "duration": 1.6,
+      "pause": 0.0
+    },
+    {
+      "id": "b09_bridge_aug1_lobby",
+      "type": "narration",
+      "mood": "investigative",
+      "sfx_cues": [
+        {"name": "paper_flip", "offset": 0.2, "gain": 0.28},
+        {"name": "radio_squelch", "offset": -0.4, "from_end": true, "gain": 0.34}
+      ],
+      "pause": 0.35,
+      "pivot": false,
+      "visuals": [
+        {"file": "32_0731_0749_BWC.mp4", "start": 183.0},
+        {"file": "32_0731_0749_BWC.mp4", "start": 466.0},
+        {"file": "44_0731_0848_FRONT_720p.mp4", "start": 28.0}
+      ],
+      "text": "The very next evening, friends of Dominic and Davion began showing up at the Strongsville Police lobby with phone screenshots and GPS maps — convinced this crash was no accident."
+    },
+    {
+      "id": "b10_live_aug1_lobby",
+      "type": "bwc_clip",
+      "mood": "investigative",
+      "sfx_cues": [],
+      "pause": 0.70,
+      "pivot": true,
+      "bwc_file": "52_0801_1945_BWC.mp4",
+      "bwc_start": 66.0,
+      "bwc_duration": 42.0,
+      "scene_stamp": "August 1, 2022 • 7:46 PM • Police Lobby",
+      "default_speaker": "WITNESS"
+    },
+    {
+      "id": "b11_bridge_life360_bombshell",
+      "type": "narration",
+      "mood": "tension",
+      "sfx_cues": [
+        {"name": "heartbeat", "offset": 0.4, "gain": 0.30},
+        {"name": "radio_squelch", "offset": -0.4, "from_end": true, "gain": 0.34}
+      ],
+      "pause": 0.35,
+      "pivot": false,
+      "visuals": [
+        {"file": "53_0802_1704_BWC.mp4", "start": 40.0},
+        {"file": "44_0731_0848_FRONT_720p.mp4", "start": 122.0}
+      ],
+      "text": "Then on August second, Davion Flanagan's closest friends sat down inside an interview room and pulled up Life360. Listen as they walk the officer through the exact speed, the curve, and the moment the car aimed straight past two boulders into the brick wall."
+    },
+    {
+      "id": "b12_live_life360_full",
+      "type": "bwc_clip",
+      "mood": "tension",
+      "sfx_cues": [],
+      "pause": 0.50,
+      "pivot": false,
+      "bwc_file": "53_0802_1704_BWC.mp4",
+      "bwc_start": 78.0,
+      "bwc_duration": 78.0,
+      "scene_stamp": "August 2, 2022 • 5:05 PM • Interview Room",
+      "default_speaker": "WITNESS"
+    },
+    {
+      "id": "b13_bridge_hostage_text",
+      "type": "narration",
+      "mood": "tension",
+      "sfx_cues": [
+        {"name": "bass_drop", "offset": 0.1, "gain": 0.36},
+        {"name": "radio_squelch", "offset": -0.4, "from_end": true, "gain": 0.34}
+      ],
+      "pause": 0.35,
+      "pivot": false,
+      "visuals": [
+        {"file": "17_0731_0623_FRONT_720p.mp4", "start": 149.0},
+        {"file": "30_0731_0746_BWC.mp4", "start": 418.0}
+      ],
+      "text": "More than ninety miles an hour — and Life360 never recorded a single hard brake. Moments later, Davion's friend revealed the chilling final text he sent at five thirty-five A.M., just minutes before impact."
+    },
+    {
+      "id": "b14_live_hostage_in_car",
+      "type": "bwc_clip",
+      "mood": "tension",
+      "sfx_cues": [],
+      "pause": 0.50,
+      "pivot": false,
+      "bwc_file": "53_0802_1704_BWC.mp4",
+      "bwc_start": 254.0,
+      "bwc_duration": 42.0,
+      "scene_stamp": "5:08 PM • Final Text at 5:35 AM",
+      "default_speaker": "WITNESS"
+    },
+    {
+      "id": "b15_live_davion_victim",
+      "type": "bwc_clip",
+      "mood": "reflective",
+      "sfx_cues": [],
+      "pause": 1.25,
+      "pivot": true,
+      "bwc_file": "53_0802_1704_BWC.mp4",
+      "bwc_start": 612.0,
+      "bwc_duration": 36.0,
+      "scene_stamp": "5:14 PM • Relationship Red Flags",
+      "default_speaker": "WITNESS"
+    },
+    {
+      "id": "b16_bridge_father_warrant",
+      "type": "narration",
+      "mood": "reflective",
+      "sfx_cues": [
+        {"name": "bass_subtle", "offset": 0.2, "gain": 0.30},
+        {"name": "radio_squelch", "offset": -0.4, "from_end": true, "gain": 0.34}
+      ],
+      "pause": 0.35,
+      "pivot": false,
+      "visuals": [
+        {"file": "11_0731_0620_FRONT_1080p.mp4", "start": 1390.0},
+        {"file": "44_0731_0848_FRONT_720p.mp4", "start": 215.0}
+      ],
+      "text": "Hours later that same evening, Dominic Russo's devastated father stood in the police lobby trying to get his son's keys and belongings — while an officer revealed detectives had just obtained a search warrant for Mackenzie Shirilla's wrecked car."
+    },
+    {
+      "id": "b17_live_father_son",
+      "type": "bwc_clip",
+      "mood": "reflective",
+      "sfx_cues": [],
+      "pause": 0.40,
+      "pivot": false,
+      "bwc_file": "56_0802_1955_BWC.mp4",
+      "bwc_start": 232.0,
+      "bwc_duration": 32.0,
+      "scene_stamp": "August 2, 2022 • 7:59 PM • Victim's Father",
+      "default_speaker": "WITNESS"
+    },
+    {
+      "id": "b18_live_search_warrant",
+      "type": "bwc_clip",
+      "mood": "investigative",
+      "sfx_cues": [],
+      "pause": 0.30,
+      "pivot": false,
+      "bwc_file": "57_0802_2004_BWC.mp4",
+      "bwc_start": 70.0,
+      "bwc_duration": 38.0,
+      "scene_stamp": "8:05 PM • Search Warrant on the Camry",
+      "default_speaker": "DEPUTY"
+    },
+    {
+      "id": "b19_freeze_roadblock",
+      "type": "freeze",
+      "mood": "tension",
+      "sfx_cues": [
+        {"name": "camera_shutter", "offset": 0.02, "gain": 0.54},
+        {"name": "boom_impact", "offset": 0.05, "gain": 0.44}
+      ],
+      "bwc_file": "44_0731_0848_FRONT_720p.mp4",
+      "bwc_time": 122.0,
+      "duration": 1.6,
+      "pause": 0.0
+    },
+    {
+      "id": "b20_blackbox_bombshell",
+      "type": "narration",
+      "mood": "tension",
+      "sfx_cues": [
+        {"name": "heartbeat", "offset": 0.5, "gain": 0.34},
+        {"name": "riser_hit", "offset": 15.0, "gain": 0.42},
+        {"name": "boom_impact", "offset": 16.8, "gain": 0.54},
+        {"name": "camera_shutter", "offset": 23.0, "gain": 0.38}
+      ],
+      "pause": 1.25,
+      "pivot": true,
+      "visuals": [
+        {"file": "17_0731_0623_FRONT_720p.mp4", "start": 263.0},
+        {"file": "30_0731_0746_BWC.mp4", "start": 415.0},
+        {"file": "11_0731_0620_FRONT_1080p.mp4", "start": 549.0},
+        {"file": "11_0731_0620_FRONT_1080p.mp4", "start": 971.0}
+      ],
+      "scene_stamp": "Toyota Event Data Recorder • Black Box",
+      "text": "When detectives executed that search warrant and pulled the Toyota Camry's black box, every doubt vanished. In the final five seconds before hitting the brick wall, Mackenzie Shirilla pressed the gas pedal all the way to the floor — one hundred percent full throttle — hitting one hundred miles per hour. Her foot never once touched the brake. Not even for a fraction of a second. Even worse, steering data showed deliberate corrections aiming straight into the wall — and nearby security footage proved she had driven this exact dead-end route days earlier to scout it."
+    },
+    {
+      "id": "b21_verdict_hell_on_wheels",
+      "type": "narration",
+      "mood": "reflective",
+      "sfx_cues": [
+        {"name": "gavel", "offset": 13.5, "gain": 0.54},
+        {"name": "cell_door", "offset": 27.0, "gain": 0.52},
+        {"name": "camera_shutter", "offset": 28.2, "gain": 0.34}
+      ],
+      "pause": 1.30,
+      "pivot": false,
+      "visuals": [
+        {"file": "44_0731_0848_FRONT_720p.mp4", "start": 305.0},
+        {"file": "32_0731_0749_BWC.mp4", "start": 42.0},
+        {"file": "11_0731_0620_FRONT_1080p.mp4", "start": 1390.0},
+        {"file": "17_0731_0623_FRONT_720p.mp4", "start": 370.0}
+      ],
+      "scene_stamp": "August 2023 • Cuyahoga County Court",
+      "text": "In August twenty twenty-three, Mackenzie Shirilla stood trial as an adult before Judge Nancy Margaret Russo. Calling her actions calculated, methodical, and purposeful, the judge branded the teenager literal hell on wheels and found her guilty on all twelve counts, including murder. One week later, she was sentenced to two concurrent life terms — fifteen years to life in prison — for turning a family sedan into a one-hundred-mile-an-hour murder weapon."
+    }
+  ]
+}

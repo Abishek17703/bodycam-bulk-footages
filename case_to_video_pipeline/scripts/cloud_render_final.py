@@ -1,5 +1,4 @@
 import concurrent.futures
-import difflib
 import json
 import os
 import re
@@ -17,7 +16,7 @@ from scipy.ndimage import uniform_filter1d
 from cloud_build_sfx import build_all_sfx
 
 WORK_DIR = os.environ.get("WORK_DIR", "/tmp/case_render")
-CASE_SLUG = os.environ.get("CASE_SLUG", "susan_lorincz_ajike_owens")
+CASE_SLUG = os.environ.get("CASE_SLUG", "mackenzie_shirilla")
 REPO_CASE_DIR = os.path.join("case_to_video_pipeline", "cases", CASE_SLUG)
 SCRIPT_JSON = os.path.join(REPO_CASE_DIR, "script_10min.json")
 
@@ -47,14 +46,6 @@ def load_font(paths, size):
         if os.path.exists(p):
             return ImageFont.truetype(p, size)
     return ImageFont.load_default()
-
-BWC_FILES = {
-    "bwc_2106_clip12.mp4": "1qFWz0O30Wl5D7th4yC9cJtzwdxuSLJBX",
-    "bwc_2111_X60A16257.mp4": "10JC6wJtlVuBqcftHwDZwCGBdhVPobx-C",
-    "bwc_2218_X60A1781B.mp4": "1Hger6kRZ9bBtTsMcPhxJkt6kvjH17_hs",
-    "fleet_2104_dual.mp4": "1mkZkaJT5cEMJZFUTxv0JXF3AFxvBm048",
-    "bwc_0040_X60A47562.mp4": "15JeZAnlENIxhUTwHKPGDvWTsTIh7y11g",
-}
 
 MUSIC_TRACKS = {
     "tension": [
@@ -110,11 +101,10 @@ def download_url(url, dst, headers=None):
 
 def download_assets(script_cfg):
     tok = get_drive_token()
-    needed_bwc = sorted(set(script_cfg.get("required_bwc_files", list(BWC_FILES.keys()))))
+    bwc_map = script_cfg["bwc_files"]
     tasks = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
-        for fn in needed_bwc:
-            fid = BWC_FILES[fn]
+        for fn, fid in bwc_map.items():
             tasks.append(ex.submit(
                 download_url,
                 f"https://www.googleapis.com/drive/v3/files/{fid}?alt=media",
@@ -140,6 +130,14 @@ def download_assets(script_cfg):
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True
                 )
 
+def probe_dims(path):
+    out = json.loads(subprocess.check_output([
+        "ffprobe", "-v", "error", "-select_streams", "v:0",
+        "-show_entries", "stream=width,height", "-of", "json", path
+    ]).decode())
+    s = (out.get("streams") or [{}])[0]
+    return int(s.get("width", 1920)), int(s.get("height", 1080))
+
 def split_sentences(text: str):
     parts = re.split(r'(?<=[.!?])\s+', text.strip())
     out = []
@@ -155,16 +153,37 @@ def split_sentences(text: str):
         out.append(p)
     return out
 
-def norm_tok(w: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", w.lower())
+def clean_display_text(text: str) -> str:
+    reps = [
+        (r"\bnine-one-one\b", "911"),
+        (r"\bthree-eighty\b", ".380"),
+        (r"\btwenty twenty-one\b", "2021"),
+        (r"\btwenty twenty-two\b", "2022"),
+        (r"\btwenty twenty-three\b", "2023"),
+        (r"\btwenty twenty-four\b", "2024"),
+        (r"\bJuly thirty-first\b", "July 31"),
+        (r"\bforty-eight hours\b", "48 hours"),
+        (r"\bfive thirty-five A\.M\.\b", "5:35 AM"),
+        (r"\bseventeen-year-old\b", "17-year-old"),
+        (r"\bnineteen-year-old\b", "19-year-old"),
+        (r"\btwenty-year-old\b", "20-year-old"),
+        (r"\bone hundred percent\b", "100%"),
+        (r"\bone hundred miles per hour\b", "100 MPH"),
+        (r"\bone-hundred-mile-an-hour\b", "100-MPH"),
+        (r"\bninety miles an hour\b", "90 MPH"),
+        (r"\bfifteen years to life\b", "15 years to life"),
+        (r"\btwelve counts\b", "12 counts"),
+    ]
+    out = text
+    for pat, rep in reps:
+        out = re.sub(pat, rep, out, flags=re.IGNORECASE)
+    return out
 
 def group_words_into_captions(timed_words, base_offset: float, style: str, max_chars: int = 40, max_words: int = 8):
     if not timed_words:
         return []
     events = []
-    cur_words = []
-    cur_start = None
-    cur_end = None
+    cur_words, cur_start, cur_end = [], None, None
 
     def flush():
         nonlocal cur_words, cur_start, cur_end
@@ -181,7 +200,7 @@ def group_words_into_captions(timed_words, base_offset: float, style: str, max_c
                     best_diff, best_i = diff, i
             text = " ".join(ws[:best_i]) + "\\N" + " ".join(ws[best_i:])
         s0 = base_offset + max(0.0, cur_start - 0.03)
-        s1 = base_offset + max(cur_start + 0.25, cur_end + 0.06)
+        s1 = base_offset + max(cur_start + 0.28, cur_end + 0.06)
         events.append([s0, s1, style, text])
         cur_words, cur_start, cur_end = [], None, None
 
@@ -203,116 +222,31 @@ def group_words_into_captions(timed_words, base_offset: float, style: str, max_c
             events[i][1] = max(events[i][0] + 0.15, events[i + 1][0] - 0.01)
     return [tuple(e) for e in events]
 
-def align_script_to_whisper_words(script_text: str, whisper_words, total_dur: float):
-    src_words = script_text.split()
-    if not src_words:
-        return []
-    if not whisper_words:
-        tot_c = sum(max(1, len(w)) for w in src_words)
-        t, out = 0.0, []
-        for w in src_words:
-            d = total_dur * (max(1, len(w)) / tot_c)
-            out.append((w, t, t + d))
-            t += d
-        return out
-
-    s_norm = [norm_tok(w) for w in src_words]
-    w_norm = [norm_tok(x[0]) for x in whisper_words]
-    sm = difflib.SequenceMatcher(None, s_norm, w_norm, autojunk=False)
-    assigned = [None] * len(src_words)
-    for tag, i1, i2, j1, j2 in sm.get_opcodes():
-        if tag == "equal":
-            for k in range(i2 - i1):
-                assigned[i1 + k] = (whisper_words[j1 + k][1], whisper_words[j1 + k][2])
-        elif tag == "replace" and (j2 > j1):
-            t0, t1 = whisper_words[j1][1], whisper_words[j2 - 1][2]
-            span = max(0.05, t1 - t0)
-            sub_c = sum(max(1, len(src_words[i])) for i in range(i1, i2))
-            cur = t0
-            for i in range(i1, i2):
-                d = span * (max(1, len(src_words[i])) / sub_c)
-                assigned[i] = (cur, cur + d)
-                cur += d
-    n, i = len(src_words), 0
-    while i < n:
-        if assigned[i] is not None:
-            i += 1
-            continue
-        j = i
-        while j < n and assigned[j] is None:
-            j += 1
-        t_left = assigned[i - 1][1] if i > 0 else 0.0
-        t_right = assigned[j][0] if j < n else total_dur
-        if t_right <= t_left:
-            t_right = min(total_dur, t_left + 0.25 * (j - i))
-        span = max(0.05, t_right - t_left)
-        sub_c = sum(max(1, len(src_words[k])) for k in range(i, j))
-        cur = t_left
-        for k in range(i, j):
-            d = span * (max(1, len(src_words[k])) / sub_c)
-            assigned[k] = (cur, cur + d)
-            cur += d
-        i = j
-    return [(src_words[k], assigned[k][0], assigned[k][1]) for k in range(n)]
-
-CASE_WHISPER_PROMPT = (
-    "Marion County Sheriff's Office Ocala Florida bodycam. "
-    "Hands up, turn around, where's your gun, is there anybody else in the house, "
-    "you're not under arrest, you're being detained, please lock my house for me, "
-    "I don't want the kids running in there, we cleared the house, get some crime scene tape, "
-    "CPR, tablet, roller skates, knocked on the door, she shot my mom, neighbor, Ajike Owens, Susan Lorincz."
-)
-
-def clean_display_text(text: str) -> str:
-    """Convert TTS phonetic spellings back to natural, clean readable on-screen captions."""
-    reps = [
-        (r"\bnine-one-one\b", "911"),
-        (r"\bthree-eighty\b", ".380"),
-        (r"\btwenty twenty-one\b", "2021"),
-        (r"\btwenty twenty-three\b", "2023"),
-        (r"\btwenty twenty-four\b", "2024"),
-        (r"\bthirty-five-year-old\b", "35-year-old"),
-        (r"\bfifty-eight-year-old\b", "58-year-old"),
-        (r"\bnine-year-old\b", "9-year-old"),
-        (r"\bsixty-year-old\b", "60-year-old"),
-        (r"\btwenty-five years\b", "25 years"),
-        (r"\bA\.J\.\b", "AJ"),
-    ]
-    out = text
-    for pat, rep in reps:
-        out = re.sub(pat, rep, out, flags=re.IGNORECASE)
-    return out
-
-def whisper_word_times(model, wav_path: str, vad: bool = False, strict_bwc: bool = False):
+def whisper_bwc_words(model, wav_path: str, prompt: str):
     segs, _ = model.transcribe(
         wav_path,
         language="en",
         word_timestamps=True,
-        vad_filter=vad,
-        beam_size=5 if strict_bwc else 2,
+        vad_filter=True,
+        beam_size=5,
         condition_on_previous_text=False,
-        no_speech_threshold=0.55 if strict_bwc else 0.6,
-        log_prob_threshold=-0.75 if strict_bwc else -1.0,
+        no_speech_threshold=0.55,
+        log_prob_threshold=-0.75,
         compression_ratio_threshold=2.0,
-        initial_prompt=CASE_WHISPER_PROMPT if strict_bwc else None,
+        initial_prompt=prompt,
     )
     words = []
     for seg in segs:
-        if strict_bwc:
-            # Drop low-confidence / muffled outdoor noise hallucinations
-            if getattr(seg, "no_speech_prob", 0.0) > 0.55:
-                continue
-            if getattr(seg, "avg_logprob", 0.0) < -0.78:
-                continue
+        if getattr(seg, "no_speech_prob", 0.0) > 0.55:
+            continue
+        if getattr(seg, "avg_logprob", 0.0) < -0.78:
+            continue
         if seg.words:
             for wd in seg.words:
                 txt = wd.word.strip()
                 prob = float(getattr(wd, "probability", 1.0))
-                if not txt:
-                    continue
-                if strict_bwc and prob < 0.42:
-                    continue
-                words.append((txt, float(wd.start), float(wd.end)))
+                if txt and prob >= 0.42:
+                    words.append((txt, float(wd.start), float(wd.end)))
     return words
 
 def format_srt_time(sec: float) -> str:
@@ -339,14 +273,13 @@ def build_audio_and_timeline(script_cfg):
         os.path.join(MODEL_DIR, "voices-v1.0.bin"),
     )
     whisper = WhisperModel("small.en", device="cpu", compute_type="int8", cpu_threads=4)
+    w_prompt = script_cfg.get("whisper_prompt", "")
 
-    # Zero-delay EWU/DrInsanity cold open (0.15s fade-in straight into live BWC!)
     lead_in = 0.15
     narrator_track = [np.zeros((int(lead_in * SR), 2), dtype=np.float32)]
     bwc_audio_track = [np.zeros((int(lead_in * SR), 2), dtype=np.float32)]
     timeline_beats = []
-    srt_events = []      # Full SRT (narrator + live BWC for YouTube CC)
-    burnin_events = []   # Burn-in ASS ONLY on live BWC speech (EWU/DrInsanity authentic look!)
+    all_subs = []
     cur_t = lead_in
 
     for bi, beat in enumerate(script_cfg["beats"]):
@@ -379,8 +312,7 @@ def build_audio_and_timeline(script_cfg):
 
         elif btype == "narration":
             sents = split_sentences(beat["text"])
-            raw_chunks = []
-            sent_spans = []
+            raw_chunks, sent_spans = [], []
             sr_tts = 24000
             local_t = 0.0
             for si, sent in enumerate(sents):
@@ -418,12 +350,11 @@ def build_audio_and_timeline(script_cfg):
                 v_arr = np.column_stack([v_arr, v_arr])
             speech_dur = len(v_arr) / SR
 
-            # Zero-drift sentence-anchored + character-weighted clean display subtitles!
+            # Mathematically zero-drift sentence-anchored clean display subtitles
             scale_r = speech_dur / max(0.01, local_t)
-            vo_timed_words = []
+            vo_timed = []
             for st0, st1, stxt in sent_spans:
-                disp = clean_display_text(stxt)
-                ws = disp.split()
+                ws = clean_display_text(stxt).split()
                 if not ws:
                     continue
                 rs0, rs1 = st0 * scale_r, st1 * scale_r
@@ -431,11 +362,9 @@ def build_audio_and_timeline(script_cfg):
                 t_cur = rs0
                 for w in ws:
                     wdur = (rs1 - rs0) * (max(1, len(w)) / tot_c)
-                    vo_timed_words.append((w, t_cur, t_cur + wdur))
+                    vo_timed.append((w, t_cur, t_cur + wdur))
                     t_cur += wdur
-            vo_caps = group_words_into_captions(vo_timed_words, cur_t, "Narrator", max_chars=42, max_words=9)
-            srt_events.extend(vo_caps)
-            burnin_events.extend(vo_caps)
+            all_subs.extend(group_words_into_captions(vo_timed, cur_t, "Narrator", max_chars=42, max_words=9))
 
             pause_n = int(round(pause * SR))
             seg_total = len(v_arr) + pause_n
@@ -465,7 +394,6 @@ def build_audio_and_timeline(script_cfg):
             ss = float(beat["bwc_start"])
             clip_dur = float(beat["bwc_duration"])
             bwc_wav = os.path.join(WORK_DIR, f"bwc_{bi:03d}.wav")
-            # Raw authentic police audio clarity (denoise rumble, boost voice intelligibility, -15.5 LUFS)
             af = f"highpass=f=110,lowpass=f=7600,acompressor=threshold=-24dB:ratio=3.2:attack=10:release=130:makeup=3.8,loudnorm=I=-15.5:TP=-1.5:LRA=9,aresample={SR}"
             subprocess.run(
                 ["ffmpeg", "-y", "-ss", f"{ss:.3f}", "-t", f"{clip_dur:.3f}", "-i", src_file, "-vn", "-af", af, "-ac", "2", bwc_wav],
@@ -480,13 +408,11 @@ def build_audio_and_timeline(script_cfg):
                 b_arr[-fn:] *= np.linspace(1, 0, fn)[:, None]
             actual_dur = len(b_arr) / SR
 
-            w_words = whisper_word_times(whisper, bwc_wav, vad=True, strict_bwc=True)
+            w_words = whisper_bwc_words(whisper, bwc_wav, w_prompt)
             clean_w = [(w, ws, we) for (w, ws, we) in w_words if we <= actual_dur + 0.05]
             spk = beat.get("default_speaker", "DEPUTY")
             style = "BWC_Deputy" if spk == "DEPUTY" else "BWC_Live"
-            caps = group_words_into_captions(clean_w, cur_t, style, max_chars=40, max_words=8)
-            srt_events.extend(caps)
-            burnin_events.extend(caps)
+            all_subs.extend(group_words_into_captions(clean_w, cur_t, style, max_chars=40, max_words=8))
 
             pause_n = int(round(pause * SR))
             seg_total = len(b_arr) + pause_n
@@ -511,7 +437,7 @@ def build_audio_and_timeline(script_cfg):
                 "duration": round(dur_total, 4),
             })
             cur_t += dur_total
-            print(f"[BWC LIVE] {beat['id']} | {actual_dur:.1f}s ({len(clean_w)} live words) -> total={cur_t:.1f}s", flush=True)
+            print(f"[BWC LIVE] {beat['id']} | {actual_dur:.1f}s ({len(clean_w)} high-conf words) -> total={cur_t:.1f}s", flush=True)
 
     tail_n = int(2.4 * SR)
     narrator_track.append(np.zeros((tail_n, 2), dtype=np.float32))
@@ -522,11 +448,10 @@ def build_audio_and_timeline(script_cfg):
     n_samples = len(narrator)
     total_dur = n_samples / SR
 
-    # Full SRT (YouTube CC) + Full Burn-In ASS (Narrator crisp white + Live BWC warm yellow/cyan, clean 4px black outline)
-    srt_path = os.path.join(OUT_DIR, "subtitles_V4.srt")
-    ass_path = os.path.join(OUT_DIR, "subtitles_V4.ass")
+    srt_path = os.path.join(OUT_DIR, "subtitles.srt")
+    ass_path = os.path.join(OUT_DIR, "subtitles.ass")
     with open(srt_path, "w", encoding="utf-8") as fs:
-        for i, (s0, s1, _, txt) in enumerate(srt_events, 1):
+        for i, (s0, s1, _, txt) in enumerate(all_subs, 1):
             fs.write(f"{i}\n{format_srt_time(s0)} --> {format_srt_time(s1)}\n{txt.replace(chr(92)+'N', chr(10))}\n\n")
 
     ass_header = """[Script Info]
@@ -547,10 +472,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     with open(ass_path, "w", encoding="utf-8") as fa:
         fa.write(ass_header)
-        for s0, s1, style, txt in burnin_events:
+        for s0, s1, style, txt in all_subs:
             fa.write(f"Dialogue: 0,{format_ass_time(s0)},{format_ass_time(s1)},{style},,0,0,0,,{txt}\n")
 
-    # Music mix: drops almost silent (0.045) under live BWC so real police footage feels raw & authentic!
+    # Orchestral score + sidechain ducking (ultra-subtle 0.045 under live BWC!)
     mood_pools = {}
     for mood, items in MUSIC_TRACKS.items():
         pool = []
@@ -595,13 +520,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             tiled[-xfade:] *= np.linspace(1, 0, xfade)[:, None]
         music[i0:i1] += tiled
 
-    # Mark live BWC regions so music stays ultra-subtle (0.045) throughout every raw bodycam scene
     bwc_mask = np.zeros(n_samples, dtype=np.float32)
     for b in timeline_beats:
         if b["type"] == "bwc_clip":
-            s0 = max(0, int(b["start"] * SR))
-            s1 = min(n_samples, int(b["speech_end"] * SR))
-            bwc_mask[s0:s1] = 1.0
+            bwc_mask[max(0, int(b["start"] * SR)):min(n_samples, int(b["speech_end"] * SR))] = 1.0
 
     vo_env = uniform_filter1d(np.mean(np.abs(narrator), axis=1), size=int(0.25 * SR))
     duck = np.where(bwc_mask > 0.5, 0.045, np.where(vo_env > 0.010, 0.21, 0.46)).astype(np.float32)
@@ -646,29 +568,38 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True
     )
     live_s = sum(b["duration"] for b in timeline_beats if b["type"] == "bwc_clip")
-    print(f"[AUDIO MASTER V3] {total_dur/60:.2f}m ({total_dur:.1f}s) | Live BWC={live_s/total_dur*100:.0f}% | SFX={sfx_count} | BurnIn BWC caps={len(burnin_events)}", flush=True)
+    print(f"[AUDIO MASTER] {total_dur/60:.2f}m ({total_dur:.1f}s) | Live BWC={live_s/total_dur*100:.0f}% | SFX={sfx_count} | Total Synced Subs={len(all_subs)}", flush=True)
     return {"total_duration": total_dur, "beats": timeline_beats}, final_wav, ass_path, srt_path
 
+def fit_frame_to_1080p(rgb):
+    """Preserve portrait/4:3 BWC cleanly over a blurred darkened backdrop; full-bleed for landscape."""
+    h, w = rgb.shape[:2]
+    if w >= h * 1.25:
+        sc = max(1920 / w, 1080 / h)
+        nw, nh = int(round(w * sc)), int(round(h * sc))
+        rs = cv2.resize(rgb, (nw, nh), interpolation=cv2.INTER_CUBIC)
+        x0, y0 = (nw - 1920) // 2, (nh - 1080) // 2
+        return rs[y0:y0 + 1080, x0:x0 + 1920].copy()
+    # Portrait / 4:3 BWC: soft dark blurred backdrop + full sharp centered frame (zero cropped heads!)
+    bg = cv2.resize(rgb, (1920, 1080), interpolation=cv2.INTER_AREA)
+    bg = cv2.GaussianBlur(bg, (0, 0), 28)
+    bg = (bg.astype(np.float32) * 0.42).astype(np.uint8)
+    sc = 1080.0 / h
+    fw = min(1920, int(round(w * sc)))
+    fg = cv2.resize(rgb, (fw, 1080), interpolation=cv2.INTER_CUBIC)
+    x0 = (1920 - fw) // 2
+    bg[:, x0:x0 + fw] = fg
+    return bg
+
 def render_freeze_segment(src, time_sec, n_frames, out_p):
-    """EWU/DrInsanity signature camera-shutter freeze-frame with 2-frame white flash + smooth slow zoom."""
     cap = cv2.VideoCapture(src)
     cap.set(cv2.CAP_PROP_POS_MSEC, time_sec * 1000.0)
     ok, bgr = cap.read()
     cap.release()
     if not ok:
         bgr = np.zeros((1080, 1920, 3), dtype=np.uint8)
-    rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
-    # Cover-scale to 1920x1080
-    h, w = rgb.shape[:2]
-    sc = max(1920 / w, 1080 / h)
-    nw, nh = int(round(w * sc)), int(round(h * sc))
-    rs = cv2.resize(rgb, (nw, nh), interpolation=cv2.INTER_CUBIC)
-    x0, y0 = (nw - 1920) // 2, (nh - 1080) // 2
-    base = rs[y0:y0 + 1080, x0:x0 + 1920].copy()
-    # Slight moody desaturation + contrast punch on freeze-frame
-    pil = Image.fromarray(base)
-    pil = ImageEnhance.Contrast(pil).enhance(1.14)
-    pil = ImageEnhance.Color(pil).enhance(0.72)
+    base = fit_frame_to_1080p(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
+    pil = ImageEnhance.Color(ImageEnhance.Contrast(Image.fromarray(base)).enhance(1.14)).enhance(0.75)
     base = np.asarray(pil, dtype=np.uint8)
 
     cmd = [
@@ -685,7 +616,6 @@ def render_freeze_segment(src, time_sec, n_frames, out_p):
         zoom = 1.0 + 0.065 * p
         M = np.array([[zoom, 0, cx * (1 - zoom)], [0, zoom, cy * (1 - zoom)]], dtype=np.float32)
         fr = cv2.warpAffine(base, M, (1920, 1080), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
-        # Subtle 3-frame camera flash right at freeze impact
         if fi < 3:
             alpha = 0.55 * (1.0 - fi / 3.0)
             fr = np.clip(fr.astype(np.float32) * (1 - alpha) + 255.0 * alpha, 0, 255).astype(np.uint8)
@@ -697,41 +627,54 @@ def render_freeze_segment(src, time_sec, n_frames, out_p):
     return out_p
 
 def render_segment_job(job):
-    idx, kind, src, ss, n_frames, out_p, scene_stamp, fade_in, fade_out = job
+    idx, kind, src, ss, n_frames, out_p, scene_stamp, fade_in, fade_out, is_portrait = job
     if kind == "freeze":
         return idx, render_freeze_segment(src, ss, n_frames, out_p)
 
     dur_s = n_frames / FPS
-    vf_parts = [
-        f"scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps={FPS}",
-        "eq=contrast=1.05:saturation=0.96",
-    ]
-    # Clean, minimal scene stamp ONLY for first 3.5 seconds when a new time/place starts (zero permanent AI HUD bar!)
+    post = ["eq=contrast=1.05:saturation=0.98"]
     if scene_stamp:
         safe = scene_stamp.replace(":", "\\:").replace("'", "")
-        vf_parts.append(
+        post.append(
             f"drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='{safe}':"
             "x=56:y=52:fontsize=24:fontcolor=white@0.92:shadowcolor=black@0.85:shadowx=2:shadowy=2:"
             "enable='between(t,0.25,3.75)'"
         )
-    vf_parts.append("setpts=PTS-STARTPTS")
+    post.append("setpts=PTS-STARTPTS")
     if fade_in:
-        vf_parts.append("fade=t=in:st=0:d=0.35")
+        post.append("fade=t=in:st=0:d=0.35")
     if fade_out:
-        st_out = max(0.0, dur_s - 0.38)
-        vf_parts.append(f"fade=t=out:st={st_out:.3f}:d=0.35")
+        post.append(f"fade=t=out:st={max(0.0, dur_s - 0.38):.3f}:d=0.35")
+    post_str = ",".join(post)
 
-    cmd = [
-        "ffmpeg", "-y", "-ss", f"{ss:.3f}", "-i", src,
-        "-an", "-vf", ",".join(vf_parts),
-        "-frames:v", str(n_frames),
-        "-video_track_timescale", "30000",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-bf", "0", "-g", "30", "-pix_fmt", "yuv420p",
-        out_p
-    ]
+    if is_portrait:
+        # Clean centered 4:3/portrait BWC over soft darkened blurred backdrop (preserves faces & interview table!)
+        fc = (
+            f"[0:v]fps={FPS},split=2[bg][fg];"
+            "[bg]scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,gblur=sigma=24,eq=brightness=-0.22:saturation=0.7[b];"
+            "[fg]scale=-2:1080[f];"
+            f"[b][f]overlay=(W-w)/2:(H-h)/2,{post_str}[vout]"
+        )
+        cmd = [
+            "ffmpeg", "-y", "-ss", f"{ss:.3f}", "-i", src,
+            "-an", "-filter_complex", fc, "-map", "[vout]",
+            "-frames:v", str(n_frames), "-video_track_timescale", "30000",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-bf", "0", "-g", "30", "-pix_fmt", "yuv420p",
+            out_p
+        ]
+    else:
+        vf = f"scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps={FPS},{post_str}"
+        cmd = [
+            "ffmpeg", "-y", "-ss", f"{ss:.3f}", "-i", src,
+            "-an", "-vf", vf,
+            "-frames:v", str(n_frames), "-video_track_timescale", "30000",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-bf", "0", "-g", "30", "-pix_fmt", "yuv420p",
+            out_p
+        ]
+
     r = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     if r.returncode != 0:
-        raise RuntimeError(f"Seg {idx} failed ({src}): {r.stderr.decode()[-200:]}")
+        raise RuntimeError(f"Seg {idx} failed ({src}): {r.stderr.decode()[-250:]}")
     return idx, out_p
 
 def assemble_video(script_cfg, timeline, master_wav, ass_path):
@@ -739,21 +682,24 @@ def assemble_video(script_cfg, timeline, master_wav, ass_path):
     total_frames = int(round(total_dur * FPS))
     beats = timeline["beats"]
 
-    cuts = []  # (kind, src, ss, n_frames, scene_stamp, fade_in, fade_out)
-    cur_f = 0
+    # Cache portrait vs landscape check for every source file
+    portrait_map = {}
+    for fn in script_cfg["bwc_files"]:
+        w, h = probe_dims(os.path.join(RAW_DIR, fn))
+        portrait_map[fn] = (w < h * 1.25)
 
-    def add_cut(kind, src, ss, n_f, stamp="", fi=False, fo=False):
+    cuts = []
+    cur_f = 0
+    def add_cut(kind, fname, ss, n_f, stamp="", fi=False, fo=False):
         nonlocal cur_f
         if n_f <= 0:
             return
-        cuts.append((kind, src, ss, n_f, stamp, fi, fo))
+        cuts.append((kind, os.path.join(RAW_DIR, fname), ss, n_f, stamp, fi, fo, portrait_map.get(fname, False)))
         cur_f += n_f
 
-    # 0.15s crisp opening into cold open
-    intro_src = os.path.join(RAW_DIR, script_cfg["intro_visual"]["file"])
     first_f = int(round(beats[0]["start"] * FPS))
     if first_f > 0:
-        add_cut("bwc", intro_src, float(script_cfg["intro_visual"]["start"]), first_f, "", fi=True, fo=False)
+        add_cut("bwc", script_cfg["intro_visual"]["file"], float(script_cfg["intro_visual"]["start"]), first_f, "", fi=True, fo=False)
 
     prev_pivot = False
     for b in beats:
@@ -764,9 +710,9 @@ def assemble_video(script_cfg, timeline, master_wav, ass_path):
         is_pivot = bool(b.get("pivot", False))
 
         if b["type"] == "freeze":
-            add_cut("freeze", os.path.join(RAW_DIR, b["bwc_file"]), float(b["bwc_time"]), rem_f, "", fi=False, fo=False)
+            add_cut("freeze", b["bwc_file"], float(b["bwc_time"]), rem_f, "", fi=False, fo=False)
         elif b["type"] == "bwc_clip":
-            add_cut("bwc", os.path.join(RAW_DIR, b["bwc_file"]), float(b["bwc_start"]), rem_f, b.get("scene_stamp", ""), fi=prev_pivot, fo=is_pivot)
+            add_cut("bwc", b["bwc_file"], float(b["bwc_start"]), rem_f, b.get("scene_stamp", ""), fi=prev_pivot, fo=is_pivot)
         else:
             vis_list = list(b.get("visuals", []))
             n_v = len(vis_list)
@@ -774,23 +720,23 @@ def assemble_video(script_cfg, timeline, master_wav, ass_path):
             for vi, v in enumerate(vis_list):
                 nf = (rem_f - base_f * (n_v - 1)) if vi == n_v - 1 else base_f
                 stmp = b.get("scene_stamp", "") if vi == 0 else ""
-                add_cut("bwc", os.path.join(RAW_DIR, v["file"]), float(v.get("start", 0.0)), nf, stmp,
+                add_cut("bwc", v["file"], float(v.get("start", 0.0)), nf, stmp,
                         fi=(prev_pivot and vi == 0), fo=(is_pivot and vi == n_v - 1))
         prev_pivot = is_pivot
 
     if cur_f < total_frames:
         ov = script_cfg.get("outro_visual", script_cfg["intro_visual"])
-        add_cut("bwc", os.path.join(RAW_DIR, ov["file"]), float(ov.get("start", 0.0)), total_frames - cur_f, "", fi=False, fo=True)
+        add_cut("bwc", ov["file"], float(ov.get("start", 0.0)), total_frames - cur_f, "", fi=False, fo=True)
 
-    print(f"[ASSEMBLY V3] Rendering {len(cuts)} frame-exact 1080p30 segments ({cur_f} frames = {cur_f/FPS:.2f}s)...", flush=True)
-    jobs = [(idx, kind, src, ss, nf, os.path.join(SEG_DIR, f"seg_{idx:04d}.mp4"), stmp, fi, fo)
-            for idx, (kind, src, ss, nf, stmp, fi, fo) in enumerate(cuts)]
+    print(f"[ASSEMBLY] Rendering {len(cuts)} frame-exact 1080p30 segments ({cur_f} frames = {cur_f/FPS:.2f}s)...", flush=True)
+    jobs = [(idx, kind, src, ss, nf, os.path.join(SEG_DIR, f"seg_{idx:04d}.mp4"), stmp, fi, fo, is_p)
+            for idx, (kind, src, ss, nf, stmp, fi, fo, is_p) in enumerate(cuts)]
 
     seg_paths = [None] * len(jobs)
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
         for idx, p in ex.map(render_segment_job, jobs):
             seg_paths[idx] = p
-            if (idx + 1) % 15 == 0 or idx == len(jobs) - 1:
+            if (idx + 1) % 12 == 0 or idx == len(jobs) - 1:
                 print(f"  rendered {idx+1}/{len(jobs)} segments", flush=True)
 
     concat_txt = os.path.join(WORK_DIR, "concat.txt")
@@ -816,13 +762,10 @@ def assemble_video(script_cfg, timeline, master_wav, ass_path):
         "-movflags", "+faststart", "-shortest",
         final_mp4
     ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
-    print(f"[FINAL VIDEO V3 OK] {final_mp4} ({os.path.getsize(final_mp4)/1e6:.1f} MB)", flush=True)
+    print(f"[FINAL VIDEO OK] {final_mp4} ({os.path.getsize(final_mp4)/1e6:.1f} MB)", flush=True)
     return final_mp4
 
-def generate_viral_zero_text_thumbnail(script_cfg):
-    """Spruced-up ultra-dramatic viral bodycam thumbnail:
-    High-contrast cinematic night grade + red/blue cruiser rim glow + glowing red circle on the actual
-    bullet hole in the white door + bold curved red arrow pointing straight at it + clean REC viewfinder."""
+def generate_dramatic_thumbnail(script_cfg):
     tsrc = script_cfg["thumbnail_source"]
     src_p = os.path.join(RAW_DIR, tsrc["file"])
     cap = cv2.VideoCapture(src_p)
@@ -831,84 +774,63 @@ def generate_viral_zero_text_thumbnail(script_cfg):
     cap.release()
     if not ok:
         bgr = np.zeros((720, 1280, 3), dtype=np.uint8)
+    crop = cv2.resize(bgr, (1280, 720), interpolation=cv2.INTER_CUBIC)
 
-    h, w = bgr.shape[:2]
-    # Keep generous left margin so the bullet hole on the white metal door is clearly framed
-    cw, ch = int(w * 0.88), int(h * 0.88)
-    x0 = int(w * 0.025)
-    y0 = int(h * 0.015)
-    crop = bgr[y0:y0 + ch, x0:x0 + cw]
-    crop = cv2.resize(crop, (1280, 720), interpolation=cv2.INTER_CUBIC)
-
-    # Dramatic contrast + clarity pop
     lab = cv2.cvtColor(crop, cv2.COLOR_BGR2LAB)
     l, a, b = cv2.split(lab)
-    clahe = cv2.createCLAHE(clipLimit=2.6, tileGridSize=(8, 8))
-    l = clahe.apply(l)
+    l = cv2.createCLAHE(clipLimit=2.4, tileGridSize=(8, 8)).apply(l)
     rgb = cv2.cvtColor(cv2.merge([l, a, b]), cv2.COLOR_LAB2RGB).astype(np.float32)
 
-    # Cinematic dark vignette + subtle red/blue police strobe rim lighting
     yy, xx = np.ogrid[:720, :1280]
-    vig = np.clip(1.0 - 0.58 * (((xx - 640) / 760.0) ** 2 + ((yy - 340) / 480.0) ** 2), 0.32, 1.0)
+    vig = np.clip(1.0 - 0.52 * (((xx - 640) / 760.0) ** 2 + ((yy - 360) / 480.0) ** 2), 0.36, 1.0)
     rgb *= vig[:, :, None]
-
-    # Subtle red strobe wash from left edge, blue strobe wash from right edge
-    red_glow = np.exp(-((xx - 40) ** 2 / (2 * 260.0 ** 2) + (yy - 160) ** 2 / (2 * 260.0 ** 2)))
-    blue_glow = np.exp(-((xx - 1240) ** 2 / (2 * 280.0 ** 2) + (yy - 560) ** 2 / (2 * 280.0 ** 2)))
-    rgb[:, :, 0] += red_glow * 52.0
-    rgb[:, :, 2] += blue_glow * 68.0
-    rgb[:, :, 1] += blue_glow * 18.0
+    red_glow = np.exp(-((xx - 80) ** 2 / (2 * 280.0 ** 2) + (yy - 220) ** 2 / (2 * 260.0 ** 2)))
+    blue_glow = np.exp(-((xx - 1200) ** 2 / (2 * 280.0 ** 2) + (yy - 500) ** 2 / (2 * 260.0 ** 2)))
+    rgb[:, :, 0] += red_glow * 48.0
+    rgb[:, :, 2] += blue_glow * 62.0
 
     pil = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
     pil = ImageEnhance.Contrast(pil).enhance(1.22)
-    pil = ImageEnhance.Color(pil).enhance(1.16)
-    pil = ImageEnhance.Sharpness(pil).enhance(1.45)
+    pil = ImageEnhance.Color(pil).enhance(1.18)
+    pil = ImageEnhance.Sharpness(pil).enhance(1.42)
 
     img = pil.convert("RGBA")
     ov = Image.new("RGBA", (1280, 720), (0, 0, 0, 0))
     d = ImageDraw.Draw(ov, "RGBA")
 
-    # 1. Glowing bright red target circle around the actual bullet hole in the white metal door
-    # In V3 (x0=0.08w, scale 1/0.84) bullet hole was at (78, 354); mapped to V4 (x0=0.025w, scale 1/0.88) -> ~(155, 344)
-    hx, hy = 152, 348
-    for rad, alpha, width in [(54, 70, 12), (46, 130, 8), (38, 255, 6)]:
+    # Glowing bright red circle around the brick building crash zone
+    hx, hy = tsrc["target_xy"]
+    for rad, alpha, width in [(86, 65, 14), (76, 140, 9), (66, 255, 6)]:
         d.ellipse([hx - rad, hy - rad, hx + rad, hy + rad], outline=(255, 32, 32, alpha), width=width)
-    # Crisp inner white-red highlight ring
-    d.ellipse([hx - 35, hy - 35, hx + 35, hy + 35], outline=(255, 220, 220, 170), width=2)
+    d.ellipse([hx - 62, hy - 62, hx + 62, hy + 62], outline=(255, 225, 225, 180), width=2)
 
-    # 2. Bold dramatic curved red arrow (with thick black drop-outline) pointing straight to the bullet hole!
-    # Quadratic Bezier curve from (320, 565) curving smoothly up-left into (198, 386)
-    p0 = np.array([325.0, 560.0])
-    p1 = np.array([200.0, 535.0])
-    p2 = np.array([186.0, 398.0])
-    pts = []
-    for t in np.linspace(0.0, 1.0, 32):
-        pt = (1 - t) ** 2 * p0 + 2 * (1 - t) * t * p1 + t ** 2 * p2
-        pts.append((float(pt[0]), float(pt[1])))
-    # Thick black outline behind red shaft
+    # Bold dramatic curved bright red arrow pointing straight at the circle
+    p0 = np.array(tsrc["arrow_start_xy"], dtype=float)
+    p1 = np.array(tsrc["arrow_ctrl_xy"], dtype=float)
+    vec_to_t = np.array([hx, hy], dtype=float) - p1
+    p2 = np.array([hx, hy], dtype=float) - (vec_to_t / (np.linalg.norm(vec_to_t) + 1e-6)) * 90.0
+    pts = [tuple((1 - t) ** 2 * p0 + 2 * (1 - t) * t * p1 + t ** 2 * p2) for t in np.linspace(0.0, 1.0, 32)]
     for i in range(len(pts) - 1):
-        d.line([pts[i], pts[i + 1]], fill=(0, 0, 0, 235), width=22)
+        d.line([pts[i], pts[i + 1]], fill=(0, 0, 0, 235), width=24)
     for i in range(len(pts) - 1):
-        d.line([pts[i], pts[i + 1]], fill=(255, 36, 36, 255), width=14)
-    # Arrowhead pointing along final tangent
-    tip = p2 + (p2 - np.array(pts[-3])) / (np.linalg.norm(p2 - np.array(pts[-3])) + 1e-6) * 26.0
-    v = tip - p2
+        d.line([pts[i], pts[i + 1]], fill=(255, 36, 36, 255), width=15)
+    v = p2 - np.array(pts[-3])
     v = v / (np.linalg.norm(v) + 1e-6)
+    tip = p2 + v * 28.0
     perp = np.array([-v[1], v[0]])
-    base_pt = tip - v * 46.0
-    tri_outer = [tuple(tip + v * 5), tuple(base_pt + perp * 32 - v * 4), tuple(base_pt - perp * 32 - v * 4)]
-    tri_inner = [tuple(tip), tuple(base_pt + perp * 24), tuple(base_pt - perp * 24)]
-    d.polygon(tri_outer, fill=(0, 0, 0, 240))
-    d.polygon(tri_inner, fill=(255, 36, 36, 255))
+    base_pt = tip - v * 48.0
+    d.polygon([tuple(tip + v * 5), tuple(base_pt + perp * 34 - v * 4), tuple(base_pt - perp * 34 - v * 4)], fill=(0, 0, 0, 240))
+    d.polygon([tuple(tip), tuple(base_pt + perp * 25), tuple(base_pt - perp * 25)], fill=(255, 36, 36, 255))
 
-    # Crisp subtle 2-word callout right by arrow base (zero cheesy clutter!)
-    f_tag = load_font(SANS_B, 34)
-    tx, ty = 248, 578
-    for ox, oy in [(-3, 0), (3, 0), (0, -3), (0, 3), (-2, -2), (2, 2)]:
-        d.text((tx + ox, ty + oy), "BULLET HOLE", font=f_tag, fill=(0, 0, 0, 245))
-    d.text((tx, ty), "BULLET HOLE", font=f_tag, fill=(255, 232, 85, 255))
+    # Crisp 3-word punch tag at arrow tail
+    f_tag = load_font(SANS_B, 42)
+    tx, ty = tsrc["callout_xy"]
+    txt = tsrc["callout_text"]
+    for ox, oy in [(-4, 0), (4, 0), (0, -4), (0, 4), (-3, -3), (3, 3), (-3, 3), (3, -3)]:
+        d.text((tx + ox, ty + oy), txt, font=f_tag, fill=(0, 0, 0, 245))
+    d.text((tx, ty), txt, font=f_tag, fill=(255, 228, 72, 255))
 
-    # 3. Clean white viewfinder corner brackets [  ] + REC + battery + cam icon
+    # Clean white viewfinder corner brackets + REC + battery + cam icon
     m, bl, bw = 40, 58, 5
     col_w = (248, 248, 248, 235)
     d.line([(m, m), (m + bl, m)], fill=col_w, width=bw)
@@ -933,10 +855,11 @@ def generate_viral_zero_text_thumbnail(script_cfg):
     d.polygon([(cx + 42, cy + 14), (cx + 56, cy + 4), (cx + 56, cy + 24)], outline=col_w, fill=None)
 
     final_thumb = Image.alpha_composite(img, ov).convert("RGB")
-    thumb_path = os.path.join(OUT_DIR, "YouTube_Thumbnail_V4_Dramatic.png")
+    out_name = tsrc.get("output_name", "YouTube_Thumbnail.png")
+    thumb_path = os.path.join(OUT_DIR, out_name)
     final_thumb.save(thumb_path)
-    final_thumb.save(os.path.join(QA_DIR, "YouTube_Thumbnail_V4_Dramatic.png"))
-    print(f"[DRAMATIC VIRAL THUMB V4 OK] {thumb_path}", flush=True)
+    final_thumb.save(os.path.join(QA_DIR, out_name))
+    print(f"[DRAMATIC THUMB OK] {thumb_path}", flush=True)
     return thumb_path
 
 def run_final_qa(final_mp4):
@@ -973,7 +896,7 @@ def run_final_qa(final_mp4):
     canvas = Image.new("RGB", (4 * (tw + 8) + 8, 4 * (th + 24) + 34), (16, 18, 24))
     draw = ImageDraw.Draw(canvas)
     dur_s = float(probe["format"]["duration"])
-    draw.text((10, 6), f"FINAL V3 VIRAL STYLE (EWU/DrInsanity) | {dur_s/60:.2f}m | PTS std={np.std(dts):.4f}ms", fill=(255, 225, 95))
+    draw.text((10, 6), f"{CASE_SLUG.upper()} QA | {dur_s/60:.2f}m | PTS std={np.std(dts):.4f}ms", fill=(255, 225, 95))
     for i, frac in enumerate(np.linspace(0.02, 0.97, 16)):
         cap.set(cv2.CAP_PROP_POS_FRAMES, int(total_f * frac))
         ok, frame = cap.read()
@@ -985,10 +908,11 @@ def run_final_qa(final_mp4):
         sec = int(dur_s * frac)
         draw.text((x + 4, y + 2), f"#{i+1:02d} {sec//60:02d}:{sec%60:02d}", fill=(220, 235, 255))
     cap.release()
-    qa_img = os.path.join(QA_DIR, "final_qa_16frames_V4.jpg")
+    qa_img = os.path.join(QA_DIR, "final_qa_16frames.jpg")
     canvas.save(qa_img, quality=85)
 
     report = {
+        "case_slug": CASE_SLUG,
         "duration_sec": round(dur_s, 2),
         "duration_min": round(dur_s / 60.0, 2),
         "size_mb": round(int(probe["format"]["size"]) / 1e6, 2),
@@ -998,9 +922,9 @@ def run_final_qa(final_mp4):
         "mean_volume_db": float(mean_db.group(1)) if mean_db else None,
         "max_volume_db": float(max_db.group(1)) if max_db else None,
     }
-    with open(os.path.join(QA_DIR, "qa_report_V4.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(QA_DIR, "qa_report.json"), "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
-    print(f"[QA REPORT V4] {json.dumps(report)}", flush=True)
+    print(f"[QA REPORT] {json.dumps(report)}", flush=True)
     return report, qa_img
 
 def upload_to_drive(files_to_upload, folder_name):
@@ -1022,6 +946,15 @@ def upload_to_drive(files_to_upload, folder_name):
             headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"},
             method="POST"
         )).read())["id"]
+        try:
+            urllib.request.urlopen(urllib.request.Request(
+                f"https://www.googleapis.com/drive/v3/files/{fid}/permissions",
+                data=json.dumps({"role": "reader", "type": "anyone"}).encode(),
+                headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"},
+                method="POST"
+            ))
+        except Exception:
+            pass
         return fid
 
     samples_id = get_or_create(root_id, "AI Sample Videos")
@@ -1072,7 +1005,7 @@ def upload_to_drive(files_to_upload, folder_name):
         "drive_folder_url": f"https://drive.google.com/drive/folders/{case_folder_id}",
         "files": uploaded,
     }
-    with open(os.path.join(QA_DIR, "drive_delivery_V4.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(QA_DIR, "drive_delivery.json"), "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2)
     return result
 
@@ -1082,7 +1015,7 @@ if __name__ == "__main__":
     build_all_sfx(SFX_DIR)
     timeline, master_wav, ass_path, srt_path = build_audio_and_timeline(script_cfg)
     final_mp4 = assemble_video(script_cfg, timeline, master_wav, ass_path)
-    thumb_path = generate_viral_zero_text_thumbnail(script_cfg)
+    thumb_path = generate_dramatic_thumbnail(script_cfg)
     qa_report, qa_img = run_final_qa(final_mp4)
     upload_to_drive([
         (final_mp4, "video/mp4"),
@@ -1090,4 +1023,4 @@ if __name__ == "__main__":
         (thumb_path, "image/png"),
         (qa_img, "image/jpeg"),
     ], script_cfg["drive_folder_name"])
-    print("V3 VIRAL STYLE CLOUD RENDER & DRIVE DELIVERY COMPLETE!", flush=True)
+    print("MACKENZIE SHIRILLA CLOUD RENDER & DRIVE DELIVERY COMPLETE!", flush=True)

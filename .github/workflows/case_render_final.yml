@@ -6,7 +6,7 @@ on:
       case_slug:
         description: "Case directory slug under case_to_video_pipeline/cases/"
         required: true
-        default: "susan_lorincz_ajike_owens"
+        default: "mackenzie_shirilla"
 
 jobs:
   render_and_deliver:
@@ -32,7 +32,7 @@ jobs:
           GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
           GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
           GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
-          CASE_SLUG: ${{ github.event.inputs.case_slug || 'susan_lorincz_ajike_owens' }}
+          CASE_SLUG: ${{ github.event.inputs.case_slug || 'mackenzie_shirilla' }}
           WORK_DIR: /tmp/case_render
           PYTHONPATH: case_to_video_pipeline/scripts
         run: |
