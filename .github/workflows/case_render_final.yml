@@ -39,6 +39,7 @@ jobs:
           python case_to_video_pipeline/scripts/cloud_render_final.py
 
       - name: Upload compact QA report, 16-frame contact sheet, and thumbnail
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: final-video-qa-pack

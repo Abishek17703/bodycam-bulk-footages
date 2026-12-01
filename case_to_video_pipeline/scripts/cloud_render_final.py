@@ -629,7 +629,7 @@ def assemble_video(script_cfg, timeline, master_wav, ass_path):
         "ffmpeg", "-y", "-i", nosubs_mp4, "-i", master_wav,
         "-vf", f"subtitles='{ass_esc}'",
         "-map", "0:v:0", "-map", "1:a:0",
-        "-c:v", "libx264", "-preset", "fast", "-crf", "19", "-bf", "0", "-g", "30", "-pix_fmt", "yuv420p",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-bf", "0", "-g", "30", "-pix_fmt", "yuv420p",
         "-video_track_timescale", "30000",
         "-c:a", "aac", "-b:a", "192k", "-ar", str(SR),
         "-movflags", "+faststart", "-shortest",
@@ -677,7 +677,14 @@ def run_final_qa(final_mp4):
         "-show_entries", "frame=best_effort_timestamp_time",
         "-read_intervals", "0%+20", "-of", "csv=p=0", final_mp4
     ]).decode().strip().splitlines()
-    pts = [float(x) for x in pts_out if x.strip()]
+    pts = []
+    for x in pts_out:
+        tok = x.split(",")[0].strip()
+        if tok:
+            try:
+                pts.append(float(tok))
+            except ValueError:
+                pass
     dts = np.diff(pts) * 1000.0 if len(pts) > 2 else np.array([0.0])
 
     vol_proc = subprocess.run(
