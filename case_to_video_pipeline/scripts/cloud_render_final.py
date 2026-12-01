@@ -21,6 +21,7 @@ REPO_CASE_DIR = os.path.join("case_to_video_pipeline", "cases", CASE_SLUG)
 SCRIPT_JSON = os.path.join(REPO_CASE_DIR, "script_10min.json")
 
 RAW_DIR = os.path.join(WORK_DIR, "raw_bwc")
+PHOTO_DIR = os.path.join(WORK_DIR, "photos")
 MUSIC_DIR = os.path.join(WORK_DIR, "music")
 SFX_DIR = os.path.join(WORK_DIR, "sfx")
 MODEL_DIR = os.path.join(WORK_DIR, "models")
@@ -28,7 +29,7 @@ SEG_DIR = os.path.join(WORK_DIR, "segments")
 OUT_DIR = os.path.join(WORK_DIR, "output")
 QA_DIR = os.path.join(WORK_DIR, "qa_out")
 
-for d in (RAW_DIR, MUSIC_DIR, SFX_DIR, MODEL_DIR, SEG_DIR, OUT_DIR, QA_DIR):
+for d in (RAW_DIR, PHOTO_DIR, MUSIC_DIR, SFX_DIR, MODEL_DIR, SEG_DIR, OUT_DIR, QA_DIR):
     os.makedirs(d, exist_ok=True)
 
 SR = 48000
@@ -116,6 +117,11 @@ def download_assets(script_cfg):
         for mood, items in MUSIC_TRACKS.items():
             for fn, url in items:
                 tasks.append(ex.submit(download_url, url, os.path.join(MUSIC_DIR, fn)))
+        for pfn, purl in script_cfg.get("case_photos", {}).items():
+            tasks.append(ex.submit(
+                download_url, purl, os.path.join(PHOTO_DIR, pfn),
+                {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36", "Referer": "https://www.bing.com/"}
+            ))
         for t in concurrent.futures.as_completed(tasks):
             p = t.result()
             print(f"[ASSET OK] {os.path.basename(p)} ({os.path.getsize(p)/1e6:.1f} MB)", flush=True)
@@ -164,6 +170,9 @@ def clean_display_text(text: str) -> str:
         (r"\bJuly thirty-first\b", "July 31"),
         (r"\bforty-eight hours\b", "48 hours"),
         (r"\bfive thirty-five A\.M\.\b", "5:35 AM"),
+        (r"\bfive-thirty A\.M\.\b", "5:30 AM"),
+        (r"\bInterstate Seventy-One\b", "Interstate 71"),
+        (r"\bForty-five minutes\b", "45 minutes"),
         (r"\bseventeen-year-old\b", "17-year-old"),
         (r"\bnineteen-year-old\b", "19-year-old"),
         (r"\btwenty-year-old\b", "20-year-old"),
@@ -626,10 +635,59 @@ def render_freeze_segment(src, time_sec, n_frames, out_p):
         raise RuntimeError(f"Freeze segment failed: {out_p}")
     return out_p
 
+def render_photo_segment(src_img, n_frames, out_p, label="", fade_in=False, fade_out=False, pan_dir=1, crop_bottom=0.0):
+    """Smooth zero-jitter documentary Ken Burns zoom over real case photography (no AI slides)."""
+    pil_raw = Image.open(src_img).convert("RGB")
+    if crop_bottom > 0.0:
+        w0, h0 = pil_raw.size
+        pil_raw = pil_raw.crop((0, 0, w0, int(h0 * (1.0 - crop_bottom))))
+    base = fit_frame_to_1080p(np.asarray(pil_raw, dtype=np.uint8))
+    # Subtle documentary contrast/vignette grade
+    yy, xx = np.ogrid[:1080, :1920]
+    vig = np.clip(1.0 - 0.34 * (((xx - 960) / 1150.0) ** 2 + ((yy - 540) / 720.0) ** 2), 0.55, 1.0)
+    base_f = np.clip(base.astype(np.float32) * vig[:, :, None], 0, 255).astype(np.uint8)
+
+    cmd = [
+        "ffmpeg", "-y", "-f", "rawvideo", "-vcodec", "rawvideo",
+        "-s", "1920x1080", "-pix_fmt", "rgb24", "-r", str(FPS), "-i", "-",
+        "-an", "-frames:v", str(n_frames), "-video_track_timescale", "30000",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-bf", "0", "-g", "30", "-pix_fmt", "yuv420p",
+        out_p
+    ]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    cx, cy = 960.0, 540.0
+    f_lbl = load_font(SANS_B, 28)
+    fade_n = 10
+    for fi in range(n_frames):
+        p = fi / max(1, n_frames - 1)
+        zoom = 1.01 + 0.065 * p
+        shift_x = pan_dir * (18.0 * (p - 0.5))
+        M = np.array([[zoom, 0, cx * (1 - zoom) + shift_x], [0, zoom, cy * (1 - zoom)]], dtype=np.float32)
+        fr = cv2.warpAffine(base_f, M, (1920, 1080), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+        if label and fi >= 6:
+            pil_fr = Image.fromarray(fr)
+            dr = ImageDraw.Draw(pil_fr)
+            for ox, oy in [(-2, 0), (2, 0), (0, -2), (0, 2)]:
+                dr.text((58 + ox, 52 + oy), label, font=f_lbl, fill=(0, 0, 0))
+            dr.text((58, 52), label, font=f_lbl, fill=(248, 248, 248))
+            fr = np.asarray(pil_fr, dtype=np.uint8)
+        if fade_in and fi < fade_n:
+            fr = (fr.astype(np.float32) * ((fi + 1) / fade_n)).astype(np.uint8)
+        if fade_out and fi >= n_frames - fade_n:
+            fr = (fr.astype(np.float32) * ((n_frames - fi) / fade_n)).astype(np.uint8)
+        proc.stdin.write(fr.tobytes())
+    proc.stdin.close()
+    proc.wait()
+    if proc.returncode != 0:
+        raise RuntimeError(f"Photo segment failed: {out_p}")
+    return out_p
+
 def render_segment_job(job):
-    idx, kind, src, ss, n_frames, out_p, scene_stamp, fade_in, fade_out, is_portrait = job
+    idx, kind, src, ss, n_frames, out_p, scene_stamp, fade_in, fade_out, is_portrait, crop_bottom = job
     if kind == "freeze":
         return idx, render_freeze_segment(src, ss, n_frames, out_p)
+    if kind == "photo":
+        return idx, render_photo_segment(src, n_frames, out_p, label=scene_stamp, fade_in=fade_in, fade_out=fade_out, pan_dir=(1 if idx % 2 == 0 else -1), crop_bottom=crop_bottom)
 
     dur_s = n_frames / FPS
     post = ["eq=contrast=1.05:saturation=0.98"]
@@ -690,16 +748,18 @@ def assemble_video(script_cfg, timeline, master_wav, ass_path):
 
     cuts = []
     cur_f = 0
-    def add_cut(kind, fname, ss, n_f, stamp="", fi=False, fo=False):
+    def add_cut(kind, fname, ss, n_f, stamp="", fi=False, fo=False, cb=0.0):
         nonlocal cur_f
         if n_f <= 0:
             return
-        cuts.append((kind, os.path.join(RAW_DIR, fname), ss, n_f, stamp, fi, fo, portrait_map.get(fname, False)))
+        base_dir = PHOTO_DIR if kind == "photo" else RAW_DIR
+        cuts.append((kind, os.path.join(base_dir, fname), ss, n_f, stamp, fi, fo, portrait_map.get(fname, False), cb))
         cur_f += n_f
 
     first_f = int(round(beats[0]["start"] * FPS))
     if first_f > 0:
-        add_cut("bwc", script_cfg["intro_visual"]["file"], float(script_cfg["intro_visual"]["start"]), first_f, "", fi=True, fo=False)
+        iv = script_cfg["intro_visual"]
+        add_cut(iv.get("kind", "bwc"), iv["file"], float(iv.get("start", 0.0)), first_f, "", fi=True, fo=False)
 
     prev_pivot = False
     for b in beats:
@@ -719,18 +779,19 @@ def assemble_video(script_cfg, timeline, master_wav, ass_path):
             base_f = rem_f // n_v
             for vi, v in enumerate(vis_list):
                 nf = (rem_f - base_f * (n_v - 1)) if vi == n_v - 1 else base_f
-                stmp = b.get("scene_stamp", "") if vi == 0 else ""
-                add_cut("bwc", v["file"], float(v.get("start", 0.0)), nf, stmp,
-                        fi=(prev_pivot and vi == 0), fo=(is_pivot and vi == n_v - 1))
+                vkind = v.get("kind", "bwc")
+                stmp = v.get("label", b.get("scene_stamp", "") if vi == 0 else "")
+                add_cut(vkind, v["file"], float(v.get("start", 0.0)), nf, stmp,
+                        fi=(prev_pivot and vi == 0), fo=(is_pivot and vi == n_v - 1), cb=float(v.get("crop_bottom", 0.0)))
         prev_pivot = is_pivot
 
     if cur_f < total_frames:
         ov = script_cfg.get("outro_visual", script_cfg["intro_visual"])
-        add_cut("bwc", ov["file"], float(ov.get("start", 0.0)), total_frames - cur_f, "", fi=False, fo=True)
+        add_cut(ov.get("kind", "bwc"), ov["file"], float(ov.get("start", 0.0)), total_frames - cur_f, "", fi=False, fo=True)
 
     print(f"[ASSEMBLY] Rendering {len(cuts)} frame-exact 1080p30 segments ({cur_f} frames = {cur_f/FPS:.2f}s)...", flush=True)
-    jobs = [(idx, kind, src, ss, nf, os.path.join(SEG_DIR, f"seg_{idx:04d}.mp4"), stmp, fi, fo, is_p)
-            for idx, (kind, src, ss, nf, stmp, fi, fo, is_p) in enumerate(cuts)]
+    jobs = [(idx, kind, src, ss, nf, os.path.join(SEG_DIR, f"seg_{idx:04d}.mp4"), stmp, fi, fo, is_p, cb)
+            for idx, (kind, src, ss, nf, stmp, fi, fo, is_p, cb) in enumerate(cuts)]
 
     seg_paths = [None] * len(jobs)
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
@@ -767,14 +828,44 @@ def assemble_video(script_cfg, timeline, master_wav, ass_path):
 
 def generate_dramatic_thumbnail(script_cfg):
     tsrc = script_cfg["thumbnail_source"]
-    src_p = os.path.join(RAW_DIR, tsrc["file"])
-    cap = cv2.VideoCapture(src_p)
-    cap.set(cv2.CAP_PROP_POS_MSEC, float(tsrc["time_sec"]) * 1000.0)
-    ok, bgr = cap.read()
-    cap.release()
-    if not ok:
-        bgr = np.zeros((720, 1280, 3), dtype=np.uint8)
-    crop = cv2.resize(bgr, (1280, 720), interpolation=cv2.INTER_CUBIC)
+    if tsrc.get("mode") == "split_photo":
+        # High-CTR split composition: real smashed Camry wreckage on left + real sobbing Mackenzie face on right!
+        lp = Image.open(os.path.join(PHOTO_DIR, tsrc["left_photo"])).convert("RGB")
+        lw, lh = lp.size
+        lp = lp.crop((0, 0, lw, int(lh * 0.90)))  # strip tiny bottom news credit cleanly
+        rp = Image.open(os.path.join(PHOTO_DIR, tsrc["right_photo"])).convert("RGB")
+
+        def cover_crop(im, tw, th, focus_x=0.5):
+            w, h = im.size
+            sc = max(tw / w, th / h)
+            rs = im.resize((int(round(w * sc)), int(round(h * sc))), Image.Resampling.LANCZOS)
+            x0 = int(max(0, min(rs.width - tw, (rs.width - tw) * focus_x)))
+            y0 = (rs.height - th) // 2
+            return rs.crop((x0, y0, x0 + tw, y0 + th))
+
+        left_half = np.asarray(cover_crop(lp, 740, 720, 0.55), dtype=np.float32)
+        right_half = np.asarray(cover_crop(rp, 740, 720, 0.25), dtype=np.float32)
+        # Smooth 120px gradient seam down the center (x=580..700)
+        canvas = np.zeros((720, 1280, 3), dtype=np.float32)
+        canvas[:, :640] = left_half[:, :640]
+        canvas[:, 640:] = right_half[:, 100:]
+        blend_w = 110
+        x_start = 640 - blend_w // 2
+        alpha = np.linspace(0.0, 1.0, blend_w)[None, :, None]
+        canvas[:, x_start:x_start + blend_w] = (
+            left_half[:, x_start:x_start + blend_w] * (1.0 - alpha)
+            + right_half[:, 100 - blend_w // 2:100 + blend_w // 2] * alpha
+        )
+        crop = cv2.cvtColor(np.clip(canvas, 0, 255).astype(np.uint8), cv2.COLOR_RGB2BGR)
+    else:
+        src_p = os.path.join(RAW_DIR, tsrc["file"])
+        cap = cv2.VideoCapture(src_p)
+        cap.set(cv2.CAP_PROP_POS_MSEC, float(tsrc["time_sec"]) * 1000.0)
+        ok, bgr = cap.read()
+        cap.release()
+        if not ok:
+            bgr = np.zeros((720, 1280, 3), dtype=np.uint8)
+        crop = cv2.resize(bgr, (1280, 720), interpolation=cv2.INTER_CUBIC)
 
     lab = cv2.cvtColor(crop, cv2.COLOR_BGR2LAB)
     l, a, b = cv2.split(lab)
