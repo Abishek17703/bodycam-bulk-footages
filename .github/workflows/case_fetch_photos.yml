@@ -1,0 +1,25 @@
+name: Fetch Case Reference Photos
+
+on:
+  workflow_dispatch:
+
+jobs:
+  fetch_photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q pillow
+      - env:
+          OUT_DIR: /tmp/case_photos
+        run: python case_to_video_pipeline/scripts/cloud_fetch_case_photos.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: case-photos-qa
+          path: |
+            /tmp/case_photos/photos_qa_sheet.jpg
+            /tmp/case_photos/photos_manifest.json
+          retention-days: 7
