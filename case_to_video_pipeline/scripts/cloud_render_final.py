@@ -790,6 +790,25 @@ def assemble_video(script_cfg, timeline, master_wav, ass_path):
         add_cut(ov.get("kind", "bwc"), ov["file"], float(ov.get("start", 0.0)), total_frames - cur_f, "", fi=False, fo=True)
 
     print(f"[ASSEMBLY] Rendering {len(cuts)} frame-exact 1080p30 segments ({cur_f} frames = {cur_f/FPS:.2f}s)...", flush=True)
+    # Strict Zero-Repetition Audit: verify no photo file is reused and no BWC clip overlaps a previously used window!
+    used_photos = set()
+    used_bwc_ranges = {}
+    for idx, (kind, src, ss, nf, stmp, fi, fo, is_p, cb) in enumerate(cuts):
+        if idx == 0 or idx == len(cuts) - 1:
+            continue  # ignore 0.15s lead-in and 2.4s outro fade continuation
+        if kind == "photo":
+            fn = os.path.basename(src)
+            if fn in used_photos:
+                raise RuntimeError(f"REPEATED PHOTO DETECTED at cut #{idx}: {fn}")
+            used_photos.add(fn)
+        elif kind == "bwc":
+            fn = os.path.basename(src)
+            t0, t1 = ss, ss + nf / FPS
+            for (a, b) in used_bwc_ranges.get(fn, []):
+                if min(t1, b) - max(t0, a) > 1.5:
+                    raise RuntimeError(f"REPEATED BWC WINDOW DETECTED at cut #{idx}: {fn} [{t0:.1f}-{t1:.1f}] overlaps [{a:.1f}-{b:.1f}]")
+            used_bwc_ranges.setdefault(fn, []).append((t0, t1))
+    print(f"[ANTI-REPEAT PASS] Verified {len(cuts)} cuts — 0 repeated photos, 0 overlapping BWC windows!", flush=True)
     jobs = [(idx, kind, src, ss, nf, os.path.join(SEG_DIR, f"seg_{idx:04d}.mp4"), stmp, fi, fo, is_p, cb)
             for idx, (kind, src, ss, nf, stmp, fi, fo, is_p, cb) in enumerate(cuts)]
 
