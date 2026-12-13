@@ -1,0 +1,53 @@
+name: Batch 7-Case Ingest & Photo Audit
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ingest_matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        case:
+          - lf1_sydney_powell
+          - lf2_marc_anthony_taylor
+          - s1_autumn_bardisa
+          - s2_whitney_rose
+          - s3_jermel_jones
+          - s4_orlando_airport
+          - s5_alexis_carrington
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg and audit dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install -q faster-whisper opencv-python-headless pillow numpy
+
+      - name: Download Drive BWC, transcribe, and build QA + photo sheets
+        env:
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          CASE_KEY: ${{ matrix.case }}
+          WORK_DIR: /tmp/batch_ingest
+        run: |
+          python case_to_video_pipeline/scripts/cloud_batch_ingest.py
+
+      - name: Upload compact QA pack
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-${{ matrix.case }}
+          path: /tmp/batch_ingest/audit_out/
+          retention-days: 7
