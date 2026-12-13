@@ -1,0 +1,133 @@
+{
+  "case_slug": "s5_alexis_carrington",
+  "drive_folder_name": "Batch Pack - Shorts",
+  "output_filename": "SHORT_05_Handcuffed_Suspect_Kicks_Patrol_Door_Wide_Open.mp4",
+  "voice": "am_adam",
+  "speed": 1.05,
+  "music_mood": "tension",
+  "whisper_prompt": "Alexis Carrington, Dodge Challenger, patrol cruiser, handcuffs, cabin camera.",
+  "banner_lines": [
+    "HANDCUFFED SUSPECT KICKS OPEN",
+    "Patrol Cruiser Door on Cabin Camera"
+  ],
+  "bwc_files": {
+    "02_RP23_1024.mp4": "1iaUKdrYXOlMwVbvcA35-bGNQSioXTQKW",
+    "03_RP23_dash.mp4": "1pkKIdbneNep2Hb5X2gTkg-_dmnM2Oc9U"
+  },
+  "intro_visual": {
+    "kind": "bwc",
+    "file": "03_RP23_dash.mp4",
+    "start": 110.0,
+    "zoom": 1.2
+  },
+  "outro_visual": {
+    "kind": "bwc",
+    "file": "02_RP23_1024.mp4",
+    "start": 2630.0,
+    "zoom": 1.2
+  },
+  "beats": [
+    {
+      "id": "hook",
+      "type": "narration",
+      "pause": 0.15,
+      "sfx_cues": [
+        {
+          "name": "police_siren",
+          "offset": 0.0,
+          "gain": 0.25
+        }
+      ],
+      "text": "Police pull over a late-night suspect accused of ramming a Dodge Challenger twice\u2014and giving officers a completely fake name on the curb.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "03_RP23_dash.mp4",
+          "start": 115.0,
+          "zoom": 1.22
+        },
+        {
+          "kind": "bwc",
+          "file": "03_RP23_dash.mp4",
+          "start": 1110.0,
+          "zoom": 1.22
+        }
+      ]
+    },
+    {
+      "id": "backseat_plotting",
+      "type": "narration",
+      "pause": 0.15,
+      "sfx_cues": [
+        {
+          "name": "heartbeat_slow",
+          "offset": 0.5,
+          "gain": 0.3
+        }
+      ],
+      "text": "Once she's locked in the back of the patrol SUV, the infrared cabin camera captures her leaning forward, studying the lock, and shifting her weight across the seat.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "02_RP23_1024.mp4",
+          "start": 610.0,
+          "zoom": 1.18
+        },
+        {
+          "kind": "bwc",
+          "file": "02_RP23_1024.mp4",
+          "start": 1610.0,
+          "zoom": 1.18
+        }
+      ]
+    },
+    {
+      "id": "the_kick",
+      "type": "narration",
+      "pause": 0.18,
+      "sfx_cues": [
+        {
+          "name": "boom_impact",
+          "offset": 3.0,
+          "gain": 0.42
+        }
+      ],
+      "text": "Then\u2014with both wrists still cuffed behind her back\u2014she turns completely sideways, braces against the partition, and launches both feet straight into the cruiser door.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "02_RP23_1024.mp4",
+          "start": 2112.0,
+          "zoom": 1.18
+        },
+        {
+          "kind": "bwc",
+          "file": "02_RP23_1024.mp4",
+          "start": 2606.0,
+          "zoom": 1.18
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "type": "narration",
+      "pause": 0.2,
+      "sfx_cues": [
+        {
+          "name": "cell_door",
+          "offset": 1.5,
+          "gain": 0.34
+        }
+      ],
+      "text": "The impact bends the cruiser door frame right on camera\u2014turning a traffic stop into an instant felony vandalism charge.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "02_RP23_1024.mp4",
+          "start": 2616.0,
+          "zoom": 1.18
+        }
+      ]
+    }
+  ]
+}

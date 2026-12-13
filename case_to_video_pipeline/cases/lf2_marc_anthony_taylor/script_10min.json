@@ -1,0 +1,379 @@
+{
+  "case_slug": "lf2_marc_anthony_taylor",
+  "drive_folder_name": "Batch Pack - Long Form",
+  "output_filename": "LF02_Marc_Anthony_Taylor_1M_Fake_Check_Bank_Fraud_10min.mp4",
+  "voice": "am_michael",
+  "speed": 0.98,
+  "whisper_prompt": "Marc Anthony Taylor, Gregg Cooper, Cooper Legacy Builders, MidFlorida Credit Union, Kanner Highway, Stuart Florida, Martin County Sheriff, one million dollars, fake Washington ID, Speedway, get on the ground, scheme to defraud, $50,000, felonies.",
+  "bwc_files": {
+    "01_Kanner_Hwy_1.mp4": "14vjnVTDGm-TFcFxXSi5TZyvfiz5b90Je",
+    "02_Kanner_Hwy_2.mp4": "16wIR1FTOP6R_kaujKUHuBBR2XBHden_e",
+    "03_Kanner_Hwy_3.mp4": "1-UWeQ5BGOmLMxoHa1YtvrRrr94Q8pQJD",
+    "05_1356_Fleet_Front.mp4": "1gJv8zYgywlACqIsBAcnM6-buSy4IfKyP",
+    "06_1357_D01AF814V.mp4": "1E-knCDEeC1siExC_7xfMyhBKEsH5x1Ls",
+    "07_1359_D01AG1733.mp4": "1iIYDi0NWDhO_8u68pTrIqBil4IK7MbT7",
+    "08_1404_D01AE2117.mp4": "1gdTAmRDmVBKZDTiVy4hnS_WJnNJmneCz",
+    "09_1408_D01AF814V.mp4": "1_JjHHDoMXR2mqV_Zghtddl8SeveY8jyl",
+    "10_1414_D01AF814V.mp4": "1vOWztnAKJ2ZVCjFKUdUE97lBR4tp3K2C",
+    "11_1421_D01AF814V.mp4": "1iekwzatiMCj7Ru4eH6STgry3IyeQqNpG",
+    "12_1433_Fleet_Int.mp4": "1v6-oZB8i_pT5-jwom1NhE_lsmSWyvZYh",
+    "13_Fraud_1.mp4": "1SvsAwvgQCFnvi4T_QL65QuILYIi5xNLy",
+    "14_Fraud_short.mp4": "1M8yyfZ1ij3RW3XlbXx4Yv1hM4Tue-Bdt"
+  },
+  "case_photos": {},
+  "intro_visual": {
+    "kind": "bwc",
+    "file": "02_Kanner_Hwy_2.mp4",
+    "start": 48.0
+  },
+  "outro_visual": {
+    "kind": "bwc",
+    "file": "12_1433_Fleet_Int.mp4",
+    "start": 500.0
+  },
+  "thumbnail_source": {
+    "mode": "split_hybrid",
+    "output_name": "LF02_Marc_Anthony_Taylor_Thumbnail.png",
+    "left": {
+      "kind": "bwc",
+      "file": "10_1414_D01AF814V.mp4",
+      "time_sec": 40.0,
+      "focus_x": 0.48,
+      "focus_y": 0.42
+    },
+    "right": {
+      "kind": "bwc",
+      "file": "07_1359_D01AG1733.mp4",
+      "time_sec": 91.0,
+      "focus_x": 0.48,
+      "focus_y": 0.38
+    },
+    "target_xy": [
+      965,
+      295
+    ],
+    "arrow_start_xy": [
+      635,
+      165
+    ],
+    "arrow_ctrl_xy": [
+      790,
+      140
+    ],
+    "callout_xy": [
+      380,
+      82
+    ],
+    "callout_text": "$1,000,000 FAKE"
+  },
+  "beats": [
+    {
+      "id": "b01_bank_context",
+      "type": "narration",
+      "mood": "investigative",
+      "pause": 0.45,
+      "scene_stamp": "STUART, FLORIDA \u2014 MIDFLORIDA CREDIT UNION",
+      "sfx_cues": [
+        {
+          "name": "radio_squelch",
+          "offset": 0.4,
+          "gain": 0.22
+        }
+      ],
+      "text": "In August twenty twenty-five, a thirty-eight-year-old Miami man walks into a MidFlorida Credit Union branch on South Kanner Highway in Stuart, Florida. His account is only six days old\u2014overdrawn in the red by a single dollar. Yet he slides a business check across the counter made out for one million dollars. Within hours, Martin County deputies walk through the front doors to meet the branch manager.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "02_Kanner_Hwy_2.mp4",
+          "start": 50.0
+        },
+        {
+          "kind": "bwc",
+          "file": "02_Kanner_Hwy_2.mp4",
+          "start": 82.0
+        }
+      ]
+    },
+    {
+      "id": "b02_manager_explains_live",
+      "type": "bwc_clip",
+      "mood": "investigative",
+      "bwc_file": "02_Kanner_Hwy_2.mp4",
+      "bwc_start": 111.0,
+      "bwc_duration": 46.0,
+      "default_speaker": "DEPUTY",
+      "scene_stamp": "BRANCH MANAGER BRIEFING",
+      "pause": 0.4
+    },
+    {
+      "id": "b03_identity_theft_setup",
+      "type": "narration",
+      "mood": "investigative",
+      "pause": 0.4,
+      "text": "Inside the manager's office, deputies pull up the account records and call the credit union's loss prevention investigator on speakerphone. The check was not just counterfeit\u2014the entire business account had been opened under a stolen identity, using a fake Washington driver's license.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "03_Kanner_Hwy_3.mp4",
+          "start": 140.0
+        },
+        {
+          "kind": "bwc",
+          "file": "03_Kanner_Hwy_3.mp4",
+          "start": 255.0
+        }
+      ]
+    },
+    {
+      "id": "b04_loss_prevention_live",
+      "type": "bwc_clip",
+      "mood": "investigative",
+      "bwc_file": "03_Kanner_Hwy_3.mp4",
+      "bwc_start": 385.0,
+      "bwc_duration": 38.0,
+      "video_override_file": "02_Kanner_Hwy_2.mp4",
+      "video_override_start": 195.0,
+      "default_speaker": "DEPUTY",
+      "pause": 0.35
+    },
+    {
+      "id": "b05_real_name_reveal_live",
+      "type": "bwc_clip",
+      "mood": "tension",
+      "bwc_file": "03_Kanner_Hwy_3.mp4",
+      "bwc_start": 451.0,
+      "bwc_duration": 42.0,
+      "video_override_file": "03_Kanner_Hwy_3.mp4",
+      "video_override_start": 22.0,
+      "default_speaker": "DEPUTY",
+      "pause": 0.5,
+      "pivot": true
+    },
+    {
+      "id": "b06_one_week_later_return",
+      "type": "narration",
+      "mood": "tension",
+      "pause": 0.4,
+      "scene_stamp": "AUGUST 15, 2025 \u2014 SUSPECT RETURNS",
+      "sfx_cues": [
+        {
+          "name": "police_siren",
+          "offset": 1.2,
+          "gain": 0.24
+        }
+      ],
+      "text": "One week later, on August fifteenth, Marc Anthony Taylor makes a stunning mistake: he walks right back into the exact same MidFlorida Credit Union branch to ask why his million-dollar check never cleared. Bank staff stall him behind the counter while silently alerting Martin County deputies, who race down South Kanner Highway.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "05_1356_Fleet_Front.mp4",
+          "start": 50.0
+        },
+        {
+          "kind": "bwc",
+          "file": "05_1356_Fleet_Front.mp4",
+          "start": 135.0
+        }
+      ]
+    },
+    {
+      "id": "b07_spooked_and_flees",
+      "type": "narration",
+      "mood": "tension",
+      "pause": 0.35,
+      "sfx_cues": [
+        {
+          "name": "riser_hit",
+          "offset": 0.5,
+          "gain": 0.3
+        }
+      ],
+      "text": "After waiting fifteen minutes without getting his fake ID back, Taylor gets spooked, slips out the front doors, and ducks behind the ATMs straight across the road into a Speedway convenience store. Deputies spot him inside\u2014and storm through the glass doors with Tasers drawn.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "01_Kanner_Hwy_1.mp4",
+          "start": 12.0
+        },
+        {
+          "kind": "bwc",
+          "file": "01_Kanner_Hwy_1.mp4",
+          "start": 32.0
+        }
+      ]
+    },
+    {
+      "id": "b08_taser_takedown_live",
+      "type": "bwc_clip",
+      "mood": "tension",
+      "bwc_file": "13_Fraud_1.mp4",
+      "bwc_start": 12.0,
+      "bwc_duration": 48.0,
+      "default_speaker": "DEPUTY",
+      "scene_stamp": "SPEEDWAY \u2014 FELONY TAKEDOWN",
+      "pause": 0.35
+    },
+    {
+      "id": "b09_takedown_continued_live",
+      "type": "bwc_clip",
+      "mood": "tension",
+      "bwc_file": "13_Fraud_1.mp4",
+      "bwc_start": 72.0,
+      "bwc_duration": 58.0,
+      "default_speaker": "DEPUTY",
+      "pause": 0.45
+    },
+    {
+      "id": "b10_cuffed_and_searched_narration",
+      "type": "narration",
+      "mood": "tension",
+      "pause": 0.4,
+      "text": "Deputies pin Taylor to the tile floor, lock handcuffs behind his back, and check his pockets right over the store counter as backup units secure the aisles. Moments later, they lift him off the floor and march him out through the sliding doors toward the patrol SUVs waiting under the Florida palms.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "06_1357_D01AF814V.mp4",
+          "start": 115.0
+        },
+        {
+          "kind": "bwc",
+          "file": "07_1359_D01AG1733.mp4",
+          "start": 84.0
+        },
+        {
+          "kind": "bwc",
+          "file": "14_Fraud_short.mp4",
+          "start": 42.0
+        }
+      ]
+    },
+    {
+      "id": "b11_parking_lot_confirm_live",
+      "type": "bwc_clip",
+      "mood": "investigative",
+      "bwc_file": "08_1404_D01AE2117.mp4",
+      "bwc_start": 37.0,
+      "bwc_duration": 32.0,
+      "video_override_file": "08_1404_D01AE2117.mp4",
+      "video_override_start": 440.0,
+      "default_speaker": "DEPUTY",
+      "pause": 0.45,
+      "pivot": true
+    },
+    {
+      "id": "b12_back_to_bank_narration",
+      "type": "narration",
+      "mood": "investigative",
+      "pause": 0.4,
+      "scene_stamp": "EVIDENCE & WITNESS STATEMENTS",
+      "text": "With Taylor secured outside the Speedway, deputies walk straight back across the street into MidFlorida Credit Union to collect the counterfeit Washington driver's license and take sworn statements from the employees who kept him talking long enough for units to arrive.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "09_1408_D01AF814V.mp4",
+          "start": 6.0
+        },
+        {
+          "kind": "bwc",
+          "file": "10_1414_D01AF814V.mp4",
+          "start": 6.0
+        }
+      ]
+    },
+    {
+      "id": "b13_manager_debrief_live",
+      "type": "bwc_clip",
+      "mood": "investigative",
+      "bwc_file": "09_1408_D01AF814V.mp4",
+      "bwc_start": 80.0,
+      "bwc_duration": 38.0,
+      "default_speaker": "DEPUTY",
+      "pause": 0.4
+    },
+    {
+      "id": "b14_teller_interview_live",
+      "type": "bwc_clip",
+      "mood": "investigative",
+      "bwc_file": "10_1414_D01AF814V.mp4",
+      "bwc_start": 35.0,
+      "bwc_duration": 46.0,
+      "default_speaker": "DEPUTY",
+      "pause": 0.45
+    },
+    {
+      "id": "b15_evidence_collected_narration",
+      "type": "narration",
+      "mood": "investigative",
+      "pause": 0.4,
+      "text": "Bank staff confirm Taylor tried to demand his fake Washington ID back after waiting fifteen minutes\u2014and handed over every piece of paper evidence linking him directly to the stolen Gregg Cooper identity and the fraudulent million-dollar Chase check.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "11_1421_D01AF814V.mp4",
+          "start": 25.0
+        },
+        {
+          "kind": "bwc",
+          "file": "11_1421_D01AF814V.mp4",
+          "start": 165.0
+        },
+        {
+          "kind": "bwc",
+          "file": "08_1404_D01AE2117.mp4",
+          "start": 530.0
+        }
+      ]
+    },
+    {
+      "id": "b16_cruiser_ride_narration",
+      "type": "narration",
+      "mood": "reflective",
+      "pause": 0.35,
+      "scene_stamp": "TRANSPORT TO MARTIN COUNTY JAIL",
+      "text": "Inside the back of the Martin County Sheriff patrol SUV, Marc Anthony Taylor sits quietly in handcuffs as the deputy pulls out onto Kanner Highway\u2014and finally reads off the felony charges waiting for him at booking.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "12_1433_Fleet_Int.mp4",
+          "start": 140.0
+        }
+      ]
+    },
+    {
+      "id": "b17_felony_charges_live",
+      "type": "bwc_clip",
+      "mood": "reflective",
+      "bwc_file": "12_1433_Fleet_Int.mp4",
+      "bwc_start": 394.0,
+      "bwc_duration": 32.0,
+      "default_speaker": "DEPUTY",
+      "pause": 0.45
+    },
+    {
+      "id": "b18_closing",
+      "type": "narration",
+      "mood": "reflective",
+      "pause": 0.5,
+      "sfx_cues": [
+        {
+          "name": "cell_door",
+          "offset": 4.0,
+          "gain": 0.34
+        }
+      ],
+      "text": "Booked into the Martin County Jail on felony counts of scheming to defraud over fifty thousand dollars, uttering a forged instrument, and possessing counterfeit identification, Marc Anthony Taylor never saw a cent of his fake million-dollar payday. One sharp bank teller, a fifteen-minute stall, and a five-minute dash across the street ended the entire scheme in broad daylight.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "12_1433_Fleet_Int.mp4",
+          "start": 455.0
+        },
+        {
+          "kind": "bwc",
+          "file": "14_Fraud_short.mp4",
+          "start": 62.0
+        }
+      ]
+    }
+  ]
+}

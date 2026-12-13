@@ -1,0 +1,121 @@
+{
+  "case_slug": "s2_whitney_rose",
+  "drive_folder_name": "Batch Pack - Shorts",
+  "output_filename": "SHORT_02_Suspect_Slips_Out_Of_Handcuffs_In_Patrol_Car.mp4",
+  "voice": "am_adam",
+  "speed": 1.05,
+  "music_mood": "tension",
+  "whisper_prompt": "Whitney Rose, alphabet, under arrest, sit up, she slipped her cuffs, turn around, call my mom.",
+  "banner_lines": [
+    "HANDCUFFED SUSPECT SLIPS CUFFS",
+    "Inside the Back of a Police Cruiser"
+  ],
+  "bwc_files": {
+    "02_CLEMENTI_BWC.mp4": "1iIUavwMBESqCALceejN1hg-t907Lhzys",
+    "03_POWESKI_CABIN.mp4": "1fpGX8n1KTJSExqoevr6nNqv5pyr9Hcj_",
+    "04_POWESKI_BWC.mp4": "145ueERL86A27WeB9bIfXYRxVmrGZxkCP"
+  },
+  "intro_visual": {
+    "kind": "bwc",
+    "file": "04_POWESKI_BWC.mp4",
+    "start": 16.0,
+    "zoom": 1.2
+  },
+  "outro_visual": {
+    "kind": "bwc",
+    "file": "03_POWESKI_CABIN.mp4",
+    "start": 272.0,
+    "zoom": 1.22
+  },
+  "beats": [
+    {
+      "id": "hook",
+      "type": "narration",
+      "pause": 0.12,
+      "sfx_cues": [
+        {
+          "name": "police_siren",
+          "offset": 0.0,
+          "gain": 0.24
+        }
+      ],
+      "text": "After refusing to pull over at twenty miles per hour over the limit, this driver fails a roadside sobriety test and gets locked in the back of a patrol SUV.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "04_POWESKI_BWC.mp4",
+          "start": 18.0,
+          "zoom": 1.2
+        },
+        {
+          "kind": "bwc",
+          "file": "02_CLEMENTI_BWC.mp4",
+          "start": 185.0,
+          "zoom": 1.24
+        }
+      ]
+    },
+    {
+      "id": "live_alphabet",
+      "type": "bwc_clip",
+      "bwc_file": "04_POWESKI_BWC.mp4",
+      "bwc_start": 330.5,
+      "bwc_duration": 13.5,
+      "default_speaker": "DEPUTY",
+      "zoom": 1.22,
+      "pause": 0.12
+    },
+    {
+      "id": "twist_narration",
+      "type": "narration",
+      "pause": 0.12,
+      "sfx_cues": [
+        {
+          "name": "boom_impact",
+          "offset": 0.2,
+          "gain": 0.34
+        }
+      ],
+      "text": "Cuffed behind her back, she spends two minutes cursing at deputies\u2014until the backseat infrared camera catches her twisting both hands completely free.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "03_POWESKI_CABIN.mp4",
+          "start": 122.0,
+          "zoom": 1.22
+        }
+      ]
+    },
+    {
+      "id": "live_slipped_cuffs",
+      "type": "bwc_clip",
+      "bwc_file": "03_POWESKI_CABIN.mp4",
+      "bwc_start": 140.5,
+      "bwc_duration": 15.0,
+      "default_speaker": "DEPUTY",
+      "zoom": 1.22,
+      "pause": 0.15
+    },
+    {
+      "id": "outro",
+      "type": "narration",
+      "pause": 0.2,
+      "sfx_cues": [
+        {
+          "name": "cell_door",
+          "offset": 1.4,
+          "gain": 0.32
+        }
+      ],
+      "text": "Deputies swing the door open, snap the handcuffs back on much tighter, and add new charges straight to her booking sheet.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "03_POWESKI_CABIN.mp4",
+          "start": 235.0,
+          "zoom": 1.22
+        }
+      ]
+    }
+  ]
+}

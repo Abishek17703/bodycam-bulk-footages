@@ -1,0 +1,83 @@
+name: Batch Render Pack (5 Shorts + 2 Long-Form)
+
+on:
+  workflow_dispatch:
+    inputs:
+      targets:
+        description: "all, shorts, or longform"
+        required: false
+        default: "all"
+
+jobs:
+  render_shorts:
+    if: ${{ github.event.inputs.targets == 'all' || github.event.inputs.targets == 'shorts' || github.event.inputs.targets == '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        case:
+          - s1_autumn_bardisa
+          - s2_whitney_rose
+          - s3_jermel_jones
+          - s4_orlando_airport
+          - s5_alexis_carrington
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-liberation
+          pip install -q kokoro-onnx faster-whisper soundfile scipy numpy opencv-python-headless pillow
+      - env:
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          CASE_SLUG: ${{ matrix.case }}
+          WORK_DIR: /tmp/short_render
+          PYTHONPATH: case_to_video_pipeline/scripts
+        run: python case_to_video_pipeline/scripts/cloud_render_shorts.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-short-${{ matrix.case }}
+          path: /tmp/short_render/qa_out/
+          retention-days: 14
+
+  render_longform:
+    if: ${{ github.event.inputs.targets == 'all' || github.event.inputs.targets == 'longform' || github.event.inputs.targets == '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        case:
+          - lf1_whitney_rose
+          - lf2_marc_anthony_taylor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-liberation
+          pip install -q kokoro-onnx faster-whisper soundfile scipy numpy opencv-python-headless pillow
+      - env:
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          CASE_SLUG: ${{ matrix.case }}
+          WORK_DIR: /tmp/case_render
+          PYTHONPATH: case_to_video_pipeline/scripts
+        run: python case_to_video_pipeline/scripts/cloud_render_final.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-longform-${{ matrix.case }}
+          path: /tmp/case_render/qa_out/
+          retention-days: 14

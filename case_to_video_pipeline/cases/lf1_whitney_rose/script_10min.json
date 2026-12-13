@@ -1,0 +1,427 @@
+{
+  "case_slug": "lf1_whitney_rose",
+  "drive_folder_name": "Batch Pack - Long Form",
+  "output_filename": "LF01_Whitney_Rose_Slips_Handcuffs_In_Patrol_Car_10min.mp4",
+  "voice": "am_michael",
+  "speed": 0.98,
+  "whisper_prompt": "Whitney Rose, Enterprise, 55 in a 35, driver's license, insurance, alphabet, heel to toe, straight line, under arrest, sit up, she slipped her cuffs, call my mom, bail.",
+  "bwc_files": {
+    "01_CLEMENTI_DASH.mp4": "12n8KsHiO54cOqEiBdxvKa4GB6ItoCEQU",
+    "02_CLEMENTI_BWC.mp4": "1iIUavwMBESqCALceejN1hg-t907Lhzys",
+    "03_POWESKI_CABIN.mp4": "1fpGX8n1KTJSExqoevr6nNqv5pyr9Hcj_",
+    "04_POWESKI_BWC.mp4": "145ueERL86A27WeB9bIfXYRxVmrGZxkCP"
+  },
+  "case_photos": {},
+  "intro_visual": {
+    "kind": "bwc",
+    "file": "01_CLEMENTI_DASH.mp4",
+    "start": 18.0
+  },
+  "outro_visual": {
+    "kind": "bwc",
+    "file": "03_POWESKI_CABIN.mp4",
+    "start": 445.0
+  },
+  "thumbnail_source": {
+    "mode": "split_hybrid",
+    "output_name": "LF01_Whitney_Rose_Thumbnail.png",
+    "left": {
+      "kind": "bwc",
+      "file": "02_CLEMENTI_BWC.mp4",
+      "time_sec": 189.0,
+      "focus_x": 0.45,
+      "focus_y": 0.35
+    },
+    "right": {
+      "kind": "bwc",
+      "file": "03_POWESKI_CABIN.mp4",
+      "time_sec": 131.0,
+      "focus_x": 0.35,
+      "focus_y": 0.42
+    },
+    "target_xy": [
+      960,
+      290
+    ],
+    "arrow_start_xy": [
+      650,
+      170
+    ],
+    "arrow_ctrl_xy": [
+      790,
+      145
+    ],
+    "callout_xy": [
+      455,
+      85
+    ],
+    "callout_text": "SLIPPED CUFFS!"
+  },
+  "beats": [
+    {
+      "id": "b01_night_context",
+      "type": "narration",
+      "mood": "investigative",
+      "pause": 0.45,
+      "scene_stamp": "NIGHT PATROL \u2014 TRAFFIC STOP",
+      "sfx_cues": [
+        {
+          "name": "police_siren",
+          "offset": 1.0,
+          "gain": 0.22
+        }
+      ],
+      "text": "Late at night on a quiet commercial stretch, patrol units clock a red hatchback flying twenty miles per hour over the posted speed limit\u2014fifty-five in a thirty-five zone. Flashing blue lights fill the rearview mirror, yet the brake lights never fully hold. Instead of pulling to the shoulder, the driver keeps slow-rolling straight through an intersection toward a rental lot.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "01_CLEMENTI_DASH.mp4",
+          "start": 25.0
+        },
+        {
+          "kind": "bwc",
+          "file": "01_CLEMENTI_DASH.mp4",
+          "start": 60.0
+        }
+      ]
+    },
+    {
+      "id": "b02_slow_roll_live",
+      "type": "bwc_clip",
+      "mood": "tension",
+      "bwc_file": "04_POWESKI_BWC.mp4",
+      "bwc_start": 12.0,
+      "bwc_duration": 39.0,
+      "default_speaker": "DEPUTY",
+      "scene_stamp": "OFFICER POWESKI \u2014 BODYCAM",
+      "pause": 0.45
+    },
+    {
+      "id": "b03_box_in_approach",
+      "type": "narration",
+      "mood": "tension",
+      "pause": 0.4,
+      "sfx_cues": [
+        {
+          "name": "radio_squelch",
+          "offset": 0.2,
+          "gain": 0.24
+        }
+      ],
+      "text": "With backup units converging to block the parking lot exits, the red hatchback finally rolls to a stop under the streetlights. Officer Clementi steps out and approaches from the rear while Officer Poweski moves up to the driver's window. What starts as a straightforward speeding stop is about to go sideways in seconds.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "02_CLEMENTI_BWC.mp4",
+          "start": 26.0
+        },
+        {
+          "kind": "bwc",
+          "file": "04_POWESKI_BWC.mp4",
+          "start": 115.0
+        }
+      ]
+    },
+    {
+      "id": "b04_window_confrontation",
+      "type": "bwc_clip",
+      "mood": "tension",
+      "bwc_file": "04_POWESKI_BWC.mp4",
+      "bwc_start": 144.0,
+      "bwc_duration": 49.0,
+      "default_speaker": "DEPUTY",
+      "pause": 0.4
+    },
+    {
+      "id": "b05_refuses_to_exit",
+      "type": "narration",
+      "mood": "tension",
+      "pause": 0.35,
+      "text": "The driver, Whitney Rose, argues through the window, holds up her phone to record, and ignores repeated orders to turn the ignition off and step out. Both officers close in at the open door to take control of the situation before the car can roll again.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "02_CLEMENTI_BWC.mp4",
+          "start": 74.0
+        },
+        {
+          "kind": "bwc",
+          "file": "02_CLEMENTI_BWC.mp4",
+          "start": 100.0
+        }
+      ]
+    },
+    {
+      "id": "b06_exit_car_live",
+      "type": "bwc_clip",
+      "mood": "tension",
+      "bwc_file": "04_POWESKI_BWC.mp4",
+      "bwc_start": 196.0,
+      "bwc_duration": 44.0,
+      "default_speaker": "DEPUTY",
+      "pause": 0.5,
+      "pivot": true
+    },
+    {
+      "id": "b07_rear_of_car_narration",
+      "type": "narration",
+      "mood": "investigative",
+      "pause": 0.4,
+      "scene_stamp": "FIELD SOBRIETY INVESTIGATION",
+      "text": "Once Rose steps behind the red hatchback, officers explain why she was stopped and notice unmistakable signs of impairment. She claims she is simply heading back to her nearby hotel\u2014so Officer Poweski begins standard roadside sobriety checks, starting with the simplest question of the night.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "02_CLEMENTI_BWC.mp4",
+          "start": 135.0
+        },
+        {
+          "kind": "bwc",
+          "file": "02_CLEMENTI_BWC.mp4",
+          "start": 182.0
+        }
+      ]
+    },
+    {
+      "id": "b08_alphabet_eye_test_live",
+      "type": "bwc_clip",
+      "mood": "investigative",
+      "bwc_file": "04_POWESKI_BWC.mp4",
+      "bwc_start": 329.0,
+      "bwc_duration": 48.0,
+      "default_speaker": "DEPUTY",
+      "pause": 0.45
+    },
+    {
+      "id": "b09_walk_turn_setup",
+      "type": "narration",
+      "mood": "investigative",
+      "pause": 0.35,
+      "text": "Unable to recite the alphabet cleanly, Rose moves into the illuminated parking lane for the walk-and-turn test. Standing between the patrol headlights and her red car, she struggles just to keep one foot in front of the other while listening to basic instructions.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "02_CLEMENTI_BWC.mp4",
+          "start": 318.0
+        },
+        {
+          "kind": "bwc",
+          "file": "02_CLEMENTI_BWC.mp4",
+          "start": 344.0
+        }
+      ]
+    },
+    {
+      "id": "b10_walk_turn_fail_live",
+      "type": "bwc_clip",
+      "mood": "tension",
+      "bwc_file": "04_POWESKI_BWC.mp4",
+      "bwc_start": 436.0,
+      "bwc_duration": 58.0,
+      "default_speaker": "DEPUTY",
+      "pause": 0.4
+    },
+    {
+      "id": "b11_starts_early_narration",
+      "type": "narration",
+      "mood": "tension",
+      "pause": 0.35,
+      "text": "Even after Officer Poweski demonstrates the steps three separate times, Rose starts walking before he finishes speaking, loses her balance, and argues back while Officer Clementi watches from the side.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "02_CLEMENTI_BWC.mp4",
+          "start": 405.0
+        },
+        {
+          "kind": "bwc",
+          "file": "02_CLEMENTI_BWC.mp4",
+          "start": 450.0
+        }
+      ]
+    },
+    {
+      "id": "b12_walk_turn_part2_live",
+      "type": "bwc_clip",
+      "mood": "tension",
+      "bwc_file": "04_POWESKI_BWC.mp4",
+      "bwc_start": 528.0,
+      "bwc_duration": 42.0,
+      "default_speaker": "DEPUTY",
+      "pause": 0.45
+    },
+    {
+      "id": "b13_arrest_moment_narration",
+      "type": "narration",
+      "mood": "tension",
+      "pause": 0.35,
+      "sfx_cues": [
+        {
+          "name": "riser_hit",
+          "offset": 0.2,
+          "gain": 0.28
+        }
+      ],
+      "text": "With every roadside test failed, the investigation is over. Officers step forward to place Whitney Rose under arrest for driving under the influence\u2014and her attitude shifts from argumentative to furious.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "02_CLEMENTI_BWC.mp4",
+          "start": 488.0
+        }
+      ]
+    },
+    {
+      "id": "b14_handcuff_arrest_live",
+      "type": "bwc_clip",
+      "mood": "tension",
+      "bwc_file": "02_CLEMENTI_BWC.mp4",
+      "bwc_start": 530.0,
+      "bwc_duration": 62.0,
+      "default_speaker": "DEPUTY",
+      "pause": 0.5,
+      "pivot": true
+    },
+    {
+      "id": "b15_into_cruiser_narration",
+      "type": "narration",
+      "mood": "tension",
+      "pause": 0.4,
+      "scene_stamp": "PATROL CRUISER \u2014 REAR CABIN CAMERA",
+      "text": "Handcuffed behind her back, Rose is escorted to Officer Poweski's patrol SUV and buckled into the rear seat. The officers close the door and step back to inventory her vehicle\u2014leaving the infrared cabin camera recording everything that happens next.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "02_CLEMENTI_BWC.mp4",
+          "start": 795.0
+        },
+        {
+          "kind": "bwc",
+          "file": "01_CLEMENTI_DASH.mp4",
+          "start": 520.0
+        }
+      ]
+    },
+    {
+      "id": "b16_cabin_rant_live",
+      "type": "bwc_clip",
+      "mood": "tension",
+      "bwc_file": "03_POWESKI_CABIN.mp4",
+      "bwc_start": 5.0,
+      "bwc_duration": 32.0,
+      "default_speaker": "SUSPECT",
+      "pause": 0.35
+    },
+    {
+      "id": "b17_cuff_slip_narration",
+      "type": "narration",
+      "mood": "tension",
+      "pause": 0.35,
+      "sfx_cues": [
+        {
+          "name": "heartbeat_slow",
+          "offset": 0.2,
+          "gain": 0.34
+        }
+      ],
+      "text": "Watch her shoulders closely on the infrared camera. While yelling at the empty front seat about bailing herself out of jail, Rose leans forward against the seatbelt, shifts her wrists beneath her back, and works one hand completely loose\u2014before pulling both arms right out in front of her.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "03_POWESKI_CABIN.mp4",
+          "start": 100.0
+        },
+        {
+          "kind": "bwc",
+          "file": "03_POWESKI_CABIN.mp4",
+          "start": 120.0
+        }
+      ]
+    },
+    {
+      "id": "b18_freeze_cuffs_free",
+      "type": "freeze",
+      "mood": "tension",
+      "bwc_file": "03_POWESKI_CABIN.mp4",
+      "bwc_time": 131.0,
+      "duration": 1.6,
+      "sfx_cues": [
+        {
+          "name": "boom_impact",
+          "offset": 0.0,
+          "gain": 0.42
+        }
+      ]
+    },
+    {
+      "id": "b19_slipped_cuffs_caught_live",
+      "type": "bwc_clip",
+      "mood": "tension",
+      "bwc_file": "03_POWESKI_CABIN.mp4",
+      "bwc_start": 139.0,
+      "bwc_duration": 52.0,
+      "default_speaker": "DEPUTY",
+      "pause": 0.4
+    },
+    {
+      "id": "b20_recuff_narration",
+      "type": "narration",
+      "mood": "tension",
+      "pause": 0.35,
+      "text": "The moment officers spot her loose hands through the window, they yank the rear door open and call out the cuff slip immediately. Suddenly the threats stop\u2014and Rose begs to call her mother while deputies search for the loose restraint and secure her arms behind her back again.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "03_POWESKI_CABIN.mp4",
+          "start": 195.0
+        }
+      ]
+    },
+    {
+      "id": "b21_recuff_and_aftermath_live",
+      "type": "bwc_clip",
+      "mood": "tension",
+      "bwc_file": "03_POWESKI_CABIN.mp4",
+      "bwc_start": 215.0,
+      "bwc_duration": 66.0,
+      "default_speaker": "DEPUTY",
+      "pause": 0.45
+    },
+    {
+      "id": "b22_final_ride_live",
+      "type": "bwc_clip",
+      "mood": "reflective",
+      "bwc_file": "03_POWESKI_CABIN.mp4",
+      "bwc_start": 325.0,
+      "bwc_duration": 38.0,
+      "default_speaker": "SUSPECT",
+      "pause": 0.45
+    },
+    {
+      "id": "b23_closing",
+      "type": "narration",
+      "mood": "reflective",
+      "pause": 0.5,
+      "sfx_cues": [
+        {
+          "name": "cell_door",
+          "offset": 3.5,
+          "gain": 0.34
+        }
+      ],
+      "text": "Locked in tightly for good, Whitney Rose rides the rest of the way to county jail still insisting she will walk right back out on bail. What began as a routine speeding stop ended with a failed sobriety investigation, a dramatic backseat handcuff escape caught on infrared camera, and a booking sheet far heavier than a speeding ticket.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "03_POWESKI_CABIN.mp4",
+          "start": 405.0
+        },
+        {
+          "kind": "bwc",
+          "file": "03_POWESKI_CABIN.mp4",
+          "start": 555.0
+        }
+      ]
+    }
+  ]
+}

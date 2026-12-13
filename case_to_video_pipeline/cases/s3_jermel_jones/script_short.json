@@ -1,0 +1,113 @@
+{
+  "case_slug": "s3_jermel_jones",
+  "drive_folder_name": "Batch Pack - Shorts",
+  "output_filename": "SHORT_03_Chuck_E_Cheese_Mascot_Arrested_In_Costume.mp4",
+  "voice": "am_adam",
+  "speed": 1.05,
+  "music_mood": "investigative",
+  "whisper_prompt": "Jermel Jones, Tallahassee Police, Chuck E. Cheese, Cloud Smoke Shop, meat market, credit card, stolen card, mascot.",
+  "banner_lines": [
+    "CHUCK E. CHEESE MASCOT ARRESTED",
+    "Mid-Shift for Stolen Credit Card Fraud"
+  ],
+  "bwc_files": {
+    "02_Cruz_59s.mp4": "1J-pbO2Mm5xv1BS-4YbllisPRmKj6pwnj",
+    "05_Wynn_17m08s.mp4": "1yrEQog-XtZo_Wuy3mdk_coZXSghJA0I_"
+  },
+  "intro_visual": {
+    "kind": "bwc",
+    "file": "02_Cruz_59s.mp4",
+    "start": 22.0,
+    "zoom": 1.2
+  },
+  "outro_visual": {
+    "kind": "bwc",
+    "file": "05_Wynn_17m08s.mp4",
+    "start": 766.0,
+    "zoom": 1.22
+  },
+  "beats": [
+    {
+      "id": "hook",
+      "type": "narration",
+      "pause": 0.12,
+      "sfx_cues": [
+        {
+          "name": "boom_impact",
+          "offset": 0.0,
+          "gain": 0.32
+        }
+      ],
+      "text": "Tallahassee police walk straight through the red doors of a Chuck E. Cheese to arrest an employee wearing the full mouse mascot costume during a shift.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "02_Cruz_59s.mp4",
+          "start": 25.0,
+          "zoom": 1.22
+        },
+        {
+          "kind": "bwc",
+          "file": "02_Cruz_59s.mp4",
+          "start": 40.0,
+          "zoom": 1.22
+        }
+      ]
+    },
+    {
+      "id": "context",
+      "type": "narration",
+      "pause": 0.12,
+      "text": "Forty-one-year-old Jermel Jones was accused of stealing a customer's credit card at a kid's birthday party and going on a shopping spree across town.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "05_Wynn_17m08s.mp4",
+          "start": 400.0,
+          "zoom": 1.22
+        }
+      ]
+    },
+    {
+      "id": "live_caught_on_film",
+      "type": "bwc_clip",
+      "bwc_file": "05_Wynn_17m08s.mp4",
+      "bwc_start": 255.0,
+      "bwc_duration": 14.0,
+      "default_speaker": "DEPUTY",
+      "zoom": 1.22,
+      "pause": 0.15
+    },
+    {
+      "id": "live_shoes_handover",
+      "type": "bwc_clip",
+      "bwc_file": "05_Wynn_17m08s.mp4",
+      "bwc_start": 748.0,
+      "bwc_duration": 14.0,
+      "default_speaker": "DEPUTY",
+      "zoom": 1.22,
+      "pause": 0.15
+    },
+    {
+      "id": "outro",
+      "type": "narration",
+      "pause": 0.2,
+      "sfx_cues": [
+        {
+          "name": "cell_door",
+          "offset": 1.2,
+          "gain": 0.32
+        }
+      ],
+      "text": "Coworkers even had to hand his giant red mascot shoes back outside the patrol SUV before officers drove him straight to jail on felony fraud charges.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "05_Wynn_17m08s.mp4",
+          "start": 940.0,
+          "zoom": 1.22
+        }
+      ]
+    }
+  ]
+}

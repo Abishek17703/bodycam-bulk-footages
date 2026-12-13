@@ -167,6 +167,13 @@ def clean_display_text(text: str) -> str:
         (r"\btwenty twenty-two\b", "2022"),
         (r"\btwenty twenty-three\b", "2023"),
         (r"\btwenty twenty-four\b", "2024"),
+        (r"\btwenty twenty-five\b", "2025"),
+        (r"\btwenty twenty-six\b", "2026"),
+        (r"\btwenty twenty\b", "2020"),
+        (r"\bone million dollars\b", "$1,000,000"),
+        (r"\bone-million-dollar\b", "$1,000,000"),
+        (r"\bfour thousand four hundred eighty-six\b", "4,486"),
+        (r"\bfifty thousand dollars\b", "$50,000"),
         (r"\bJuly thirty-first\b", "July 31"),
         (r"\bforty-eight hours\b", "48 hours"),
         (r"\bfive thirty-five A\.M\.\b", "5:35 AM"),
@@ -325,7 +332,12 @@ def build_audio_and_timeline(script_cfg):
             sr_tts = 24000
             local_t = 0.0
             for si, sent in enumerate(sents):
-                samples, sr = kokoro.create(sent, voice=VOICE, speed=SPEED, lang="en-us")
+                samples, sr = kokoro.create(
+                    sent,
+                    voice=script_cfg.get("voice", VOICE),
+                    speed=float(script_cfg.get("speed", SPEED)),
+                    lang="en-us",
+                )
                 sr_tts = sr
                 nz = np.where(np.abs(samples) > 0.008)[0]
                 if len(nz) > 0:
@@ -845,26 +857,49 @@ def assemble_video(script_cfg, timeline, master_wav, ass_path):
     print(f"[FINAL VIDEO OK] {final_mp4} ({os.path.getsize(final_mp4)/1e6:.1f} MB)", flush=True)
     return final_mp4
 
+def _load_thumb_panel(panel_cfg):
+    """Load either a case photo or a raw BWC frame as RGB PIL Image."""
+    if panel_cfg.get("kind") == "bwc":
+        cap = cv2.VideoCapture(os.path.join(RAW_DIR, panel_cfg["file"]))
+        cap.set(cv2.CAP_PROP_POS_MSEC, float(panel_cfg.get("time_sec", 0.0)) * 1000.0)
+        ok, bgr = cap.read()
+        cap.release()
+        if not ok:
+            bgr = np.zeros((720, 1280, 3), dtype=np.uint8)
+        im = Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
+    else:
+        im = Image.open(os.path.join(PHOTO_DIR, panel_cfg["file"])).convert("RGB")
+    cb = float(panel_cfg.get("crop_bottom", 0.0))
+    if cb > 0.0:
+        w0, h0 = im.size
+        im = im.crop((0, 0, w0, int(h0 * (1.0 - cb))))
+    return im
+
 def generate_dramatic_thumbnail(script_cfg):
     tsrc = script_cfg["thumbnail_source"]
-    if tsrc.get("mode") == "split_photo":
-        # High-CTR split composition: real smashed Camry wreckage on left + real sobbing Mackenzie face on right!
-        lp = Image.open(os.path.join(PHOTO_DIR, tsrc["left_photo"])).convert("RGB")
-        lw, lh = lp.size
-        lp = lp.crop((0, 0, lw, int(lh * 0.90)))  # strip tiny bottom news credit cleanly
-        rp = Image.open(os.path.join(PHOTO_DIR, tsrc["right_photo"])).convert("RGB")
+    def cover_crop(im, tw, th, focus_x=0.5, focus_y=0.45):
+        w, h = im.size
+        sc = max(tw / w, th / h)
+        rs = im.resize((int(round(w * sc)), int(round(h * sc))), Image.Resampling.LANCZOS)
+        x0 = int(max(0, min(rs.width - tw, (rs.width - tw) * focus_x)))
+        y0 = int(max(0, min(rs.height - th, (rs.height - th) * focus_y)))
+        return rs.crop((x0, y0, x0 + tw, y0 + th))
 
-        def cover_crop(im, tw, th, focus_x=0.5):
-            w, h = im.size
-            sc = max(tw / w, th / h)
-            rs = im.resize((int(round(w * sc)), int(round(h * sc))), Image.Resampling.LANCZOS)
-            x0 = int(max(0, min(rs.width - tw, (rs.width - tw) * focus_x)))
-            y0 = (rs.height - th) // 2
-            return rs.crop((x0, y0, x0 + tw, y0 + th))
+    if tsrc.get("mode") in ("split_photo", "split_hybrid"):
+        if tsrc["mode"] == "split_hybrid":
+            lp = _load_thumb_panel(tsrc["left"])
+            rp = _load_thumb_panel(tsrc["right"])
+            lfx, lfy = float(tsrc["left"].get("focus_x", 0.5)), float(tsrc["left"].get("focus_y", 0.45))
+            rfx, rfy = float(tsrc["right"].get("focus_x", 0.5)), float(tsrc["right"].get("focus_y", 0.45))
+        else:
+            lp = Image.open(os.path.join(PHOTO_DIR, tsrc["left_photo"])).convert("RGB")
+            lw, lh = lp.size
+            lp = lp.crop((0, 0, lw, int(lh * 0.90)))
+            rp = Image.open(os.path.join(PHOTO_DIR, tsrc["right_photo"])).convert("RGB")
+            lfx, lfy, rfx, rfy = 0.55, 0.5, 0.25, 0.5
 
-        left_half = np.asarray(cover_crop(lp, 740, 720, 0.55), dtype=np.float32)
-        right_half = np.asarray(cover_crop(rp, 740, 720, 0.25), dtype=np.float32)
-        # Smooth 120px gradient seam down the center (x=580..700)
+        left_half = np.asarray(cover_crop(lp, 740, 720, lfx, lfy), dtype=np.float32)
+        right_half = np.asarray(cover_crop(rp, 740, 720, rfx, rfy), dtype=np.float32)
         canvas = np.zeros((720, 1280, 3), dtype=np.float32)
         canvas[:, :640] = left_half[:, :640]
         canvas[:, 640:] = right_half[:, 100:]
@@ -932,13 +967,14 @@ def generate_dramatic_thumbnail(script_cfg):
     d.polygon([tuple(tip + v * 5), tuple(base_pt + perp * 34 - v * 4), tuple(base_pt - perp * 34 - v * 4)], fill=(0, 0, 0, 240))
     d.polygon([tuple(tip), tuple(base_pt + perp * 25), tuple(base_pt - perp * 25)], fill=(255, 36, 36, 255))
 
-    # Crisp 3-word punch tag at arrow tail
-    f_tag = load_font(SANS_B, 42)
-    tx, ty = tsrc["callout_xy"]
-    txt = tsrc["callout_text"]
-    for ox, oy in [(-4, 0), (4, 0), (0, -4), (0, 4), (-3, -3), (3, 3), (-3, 3), (3, -3)]:
-        d.text((tx + ox, ty + oy), txt, font=f_tag, fill=(0, 0, 0, 245))
-    d.text((tx, ty), txt, font=f_tag, fill=(255, 228, 72, 255))
+    # Optional crisp 2-3 word punch tag at arrow tail
+    if tsrc.get("callout_text"):
+        f_tag = load_font(SANS_B, 42)
+        tx, ty = tsrc["callout_xy"]
+        txt = tsrc["callout_text"]
+        for ox, oy in [(-4, 0), (4, 0), (0, -4), (0, 4), (-3, -3), (3, 3), (-3, 3), (3, -3)]:
+            d.text((tx + ox, ty + oy), txt, font=f_tag, fill=(0, 0, 0, 245))
+        d.text((tx, ty), txt, font=f_tag, fill=(255, 228, 72, 255))
 
     # Clean white viewfinder corner brackets + REC + battery + cam icon
     m, bl, bw = 40, 58, 5
@@ -1037,7 +1073,8 @@ def run_final_qa(final_mp4):
     print(f"[QA REPORT] {json.dumps(report)}", flush=True)
     return report, qa_img
 
-def upload_to_drive(files_to_upload, folder_name):
+def upload_to_drive(files_to_upload, folder_name, qa_dir=None):
+    out_qa_dir = qa_dir or QA_DIR
     tok = get_drive_token()
     root_id = "1jchXKZ3sNlCuK1MlEEPsQmPdynFN-X1Z"
 
@@ -1115,7 +1152,7 @@ def upload_to_drive(files_to_upload, folder_name):
         "drive_folder_url": f"https://drive.google.com/drive/folders/{case_folder_id}",
         "files": uploaded,
     }
-    with open(os.path.join(QA_DIR, "drive_delivery.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_qa_dir, "drive_delivery.json"), "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2)
     return result
 

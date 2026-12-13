@@ -1,0 +1,110 @@
+{
+  "case_slug": "s4_orlando_airport",
+  "drive_folder_name": "Batch Pack - Shorts",
+  "output_filename": "SHORT_04_Entitled_Passenger_Dragged_Off_Plane_Instantly_Regrets_It.mp4",
+  "voice": "am_adam",
+  "speed": 1.05,
+  "music_mood": "tension",
+  "whisper_prompt": "Orlando International Airport, Southwest Airlines, Officer Adams, wrong person, stop resisting, I should have left, put your foot in the car.",
+  "banner_lines": [
+    "PASSENGER REFUSES TO LEAVE PLANE",
+    "Then Begs Officer From the Squad Car"
+  ],
+  "bwc_files": {
+    "01_mco.mp4": "1ZQfyxirLJorZeNGUwBh9Tl14TyDaw8Nv",
+    "02_mco.mp4": "1UBYEdAb1m3YSMVJfYUT4fFPYT_HbSfKj",
+    "04_mco.mp4": "13uRvbAFMw1-Uh4z-1EyoXYIniy0Py2rM"
+  },
+  "intro_visual": {
+    "kind": "bwc",
+    "file": "04_mco.mp4",
+    "start": 62.0,
+    "zoom": 1.2
+  },
+  "outro_visual": {
+    "kind": "bwc",
+    "file": "01_mco.mp4",
+    "start": 122.0,
+    "zoom": 1.22
+  },
+  "beats": [
+    {
+      "id": "hook",
+      "type": "narration",
+      "pause": 0.12,
+      "sfx_cues": [
+        {
+          "name": "radio_squelch",
+          "offset": 0.0,
+          "gain": 0.25
+        }
+      ],
+      "text": "Orlando Airport police sprint down the jetbridge after a passenger refuses to comply with flight crew\u2014and insists they grabbed the wrong person.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "04_mco.mp4",
+          "start": 65.0,
+          "zoom": 1.22
+        },
+        {
+          "kind": "bwc",
+          "file": "04_mco.mp4",
+          "start": 645.0,
+          "zoom": 1.22
+        }
+      ]
+    },
+    {
+      "id": "live_jetbridge",
+      "type": "bwc_clip",
+      "bwc_file": "02_mco.mp4",
+      "bwc_start": 70.0,
+      "bwc_duration": 13.0,
+      "default_speaker": "DEPUTY",
+      "zoom": 1.22,
+      "pause": 0.12
+    },
+    {
+      "id": "escalation",
+      "type": "narration",
+      "pause": 0.12,
+      "sfx_cues": [
+        {
+          "name": "boom_impact",
+          "offset": 0.0,
+          "gain": 0.3
+        }
+      ],
+      "text": "Instead of walking away with a simple warning, she pulls back on the jetbridge\u2014and ends up in handcuffs begging from the back of the patrol car.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "02_mco.mp4",
+          "start": 692.0,
+          "zoom": 1.24
+        }
+      ]
+    },
+    {
+      "id": "live_begging",
+      "type": "bwc_clip",
+      "bwc_file": "01_mco.mp4",
+      "bwc_start": 70.5,
+      "bwc_duration": 13.5,
+      "default_speaker": "SUSPECT",
+      "zoom": 1.22,
+      "pause": 0.12
+    },
+    {
+      "id": "live_foot_in_car",
+      "type": "bwc_clip",
+      "bwc_file": "01_mco.mp4",
+      "bwc_start": 112.0,
+      "bwc_duration": 11.5,
+      "default_speaker": "DEPUTY",
+      "zoom": 1.22,
+      "pause": 0.2
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "case_slug": "s1_autumn_bardisa",
+  "drive_folder_name": "Batch Pack - Shorts",
+  "output_filename": "SHORT_01_Fake_Nurse_4486_Patients_Autumn_Bardisa.mp4",
+  "voice": "am_adam",
+  "speed": 1.05,
+  "music_mood": "tension",
+  "whisper_prompt": "Autumn Bardisa, Flagler County Sheriff, Department of Health, seven counts, identity theft, practicing without a license, handcuffs.",
+  "banner_lines": [
+    "FAKE NURSE ARRESTED IN SCRUBS",
+    "After Treating 4,486 Hospital Patients"
+  ],
+  "bwc_files": {
+    "01_bardisa.mp4": "1Xu2ASm3FHX0KJ79qmu3SCQpNqGoBEY3t",
+    "02_bardisa.mp4": "1sqsS4FmysZrn4RmbDd_gyz_-NXl76O5o",
+    "03_bardisa.mp4": "1lN4Et16jn1uYpHn7EgTLyjzo02NIh7Rw",
+    "04_bardisa.mp4": "1EFheVsE5crZxvy9onUoTb-0ST2i4suH9"
+  },
+  "intro_visual": {
+    "kind": "bwc",
+    "file": "01_bardisa.mp4",
+    "start": 2.0,
+    "zoom": 1.22
+  },
+  "outro_visual": {
+    "kind": "bwc",
+    "file": "04_bardisa.mp4",
+    "start": 360.0,
+    "zoom": 1.22
+  },
+  "beats": [
+    {
+      "id": "hook",
+      "type": "narration",
+      "pause": 0.15,
+      "sfx_cues": [
+        {
+          "name": "boom_impact",
+          "offset": 0.0,
+          "gain": 0.34
+        }
+      ],
+      "text": "For eighteen months, this Florida woman put on hospital scrubs and treated four thousand four hundred eighty-six patients without a nursing license.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "01_bardisa.mp4",
+          "start": 5.0,
+          "zoom": 1.24
+        },
+        {
+          "kind": "bwc",
+          "file": "04_bardisa.mp4",
+          "start": 88.0,
+          "zoom": 1.24
+        }
+      ]
+    },
+    {
+      "id": "context_setup",
+      "type": "narration",
+      "pause": 0.15,
+      "text": "Autumn Bardisa stole another real nurse's license number until a promotion triggered a background check. Now Flagler County deputies walk right up to her driveway.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "03_bardisa.mp4",
+          "start": 1.0,
+          "zoom": 1.22
+        },
+        {
+          "kind": "bwc",
+          "file": "03_bardisa.mp4",
+          "start": 14.0,
+          "zoom": 1.24
+        }
+      ]
+    },
+    {
+      "id": "live_cuff_confront",
+      "type": "bwc_clip",
+      "bwc_file": "02_bardisa.mp4",
+      "bwc_start": 175.5,
+      "bwc_duration": 13.0,
+      "default_speaker": "DEPUTY",
+      "zoom": 1.22,
+      "pause": 0.15
+    },
+    {
+      "id": "live_charges",
+      "type": "bwc_clip",
+      "bwc_file": "02_bardisa.mp4",
+      "bwc_start": 228.0,
+      "bwc_duration": 12.0,
+      "default_speaker": "DEPUTY",
+      "zoom": 1.22,
+      "pause": 0.15,
+      "sfx_cues": [
+        {
+          "name": "riser_hit",
+          "offset": 0.0,
+          "gain": 0.25
+        }
+      ]
+    },
+    {
+      "id": "outro_verdict",
+      "type": "narration",
+      "pause": 0.2,
+      "sfx_cues": [
+        {
+          "name": "gavel",
+          "offset": 2.0,
+          "gain": 0.34
+        }
+      ],
+      "text": "Still wearing her blue hospital scrubs, she was booked on fourteen felony counts\u2014and permanently banned from ever working in healthcare again.",
+      "visuals": [
+        {
+          "kind": "bwc",
+          "file": "04_bardisa.mp4",
+          "start": 300.0,
+          "zoom": 1.22
+        },
+        {
+          "kind": "bwc",
+          "file": "03_bardisa.mp4",
+          "start": 26.0,
+          "zoom": 1.24
+        }
+      ]
+    }
+  ]
+}
