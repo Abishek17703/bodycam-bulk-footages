@@ -247,31 +247,30 @@ def whisper_bwc_words(model, wav_path: str, prompt: str):
         vad_parameters={"min_silence_duration_ms": 350, "threshold": 0.35},
         beam_size=5,
         condition_on_previous_text=False,
-        no_speech_threshold=0.78,
-        log_prob_threshold=-1.4,
-        compression_ratio_threshold=2.2,
+        no_speech_threshold=0.72,
+        log_prob_threshold=-1.5,
+        compression_ratio_threshold=2.1,
         initial_prompt=prompt,
     )
     words = []
+    last_inaudible_end = -10.0
     for seg in segs:
-        if getattr(seg, "no_speech_prob", 0.0) > 0.78:
-            continue
-        if getattr(seg, "avg_logprob", 0.0) < -1.45:
+        nsp = float(getattr(seg, "no_speech_prob", 0.0))
+        alp = float(getattr(seg, "avg_logprob", 0.0))
+        if nsp > 0.72:
             continue
         seg_words = []
-        if seg.words:
+        if alp >= -1.25 and seg.words:
             for wd in seg.words:
                 txt = wd.word.strip()
                 prob = float(getattr(wd, "probability", 1.0))
-                if txt and prob >= 0.15:
+                if txt and prob >= 0.25:
                     seg_words.append((txt, float(wd.start), float(wd.end)))
-        if not seg_words and seg.text.strip():
-            ws = seg.text.strip().split()
-            dur = max(0.2, float(seg.end) - float(seg.start))
-            step = dur / len(ws)
-            for i, w in enumerate(ws):
-                seg_words.append((w, float(seg.start) + i * step, float(seg.start) + (i + 1) * step))
-        words.extend(seg_words)
+        if seg_words:
+            words.extend(seg_words)
+        elif nsp <= 0.55 and (float(seg.end) - float(seg.start)) >= 1.2 and float(seg.start) - last_inaudible_end >= 4.0:
+            words.append(("[inaudible]", float(seg.start), min(float(seg.end), float(seg.start) + 1.8)))
+            last_inaudible_end = float(seg.end)
     return words
 
 def format_srt_time(sec: float) -> str:
