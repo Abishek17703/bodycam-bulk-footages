@@ -540,7 +540,5 @@ if __name__ == "__main__":
     qa_report, qa_img = run_short_qa(final_mp4)
     upload_to_drive([
         (final_mp4, "video/mp4"),
-        (srt_path, "text/plain"),
-        (qa_img, "image/jpeg"),
     ], script_cfg["drive_folder_name"], qa_dir=QA_DIR)
     print(f"SHORT CLOUD RENDER & DRIVE DELIVERY COMPLETE: {CASE_SLUG}", flush=True)

@@ -244,25 +244,34 @@ def whisper_bwc_words(model, wav_path: str, prompt: str):
         language="en",
         word_timestamps=True,
         vad_filter=True,
+        vad_parameters={"min_silence_duration_ms": 350, "threshold": 0.35},
         beam_size=5,
         condition_on_previous_text=False,
-        no_speech_threshold=0.55,
-        log_prob_threshold=-0.75,
-        compression_ratio_threshold=2.0,
+        no_speech_threshold=0.78,
+        log_prob_threshold=-1.4,
+        compression_ratio_threshold=2.2,
         initial_prompt=prompt,
     )
     words = []
     for seg in segs:
-        if getattr(seg, "no_speech_prob", 0.0) > 0.55:
+        if getattr(seg, "no_speech_prob", 0.0) > 0.78:
             continue
-        if getattr(seg, "avg_logprob", 0.0) < -0.78:
+        if getattr(seg, "avg_logprob", 0.0) < -1.45:
             continue
+        seg_words = []
         if seg.words:
             for wd in seg.words:
                 txt = wd.word.strip()
                 prob = float(getattr(wd, "probability", 1.0))
-                if txt and prob >= 0.42:
-                    words.append((txt, float(wd.start), float(wd.end)))
+                if txt and prob >= 0.15:
+                    seg_words.append((txt, float(wd.start), float(wd.end)))
+        if not seg_words and seg.text.strip():
+            ws = seg.text.strip().split()
+            dur = max(0.2, float(seg.end) - float(seg.start))
+            step = dur / len(ws)
+            for i, w in enumerate(ws):
+                seg_words.append((w, float(seg.start) + i * step, float(seg.start) + (i + 1) * step))
+        words.extend(seg_words)
     return words
 
 def format_srt_time(sec: float) -> str:
@@ -1166,8 +1175,6 @@ if __name__ == "__main__":
     qa_report, qa_img = run_final_qa(final_mp4)
     upload_to_drive([
         (final_mp4, "video/mp4"),
-        (srt_path, "text/plain"),
         (thumb_path, "image/png"),
-        (qa_img, "image/jpeg"),
     ], script_cfg["drive_folder_name"])
     print("MACKENZIE SHIRILLA CLOUD RENDER & DRIVE DELIVERY COMPLETE!", flush=True)
